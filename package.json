@@ -1,0 +1,9 @@
+{
+  "name": "sports-marketing-proposal",
+  "version": "1.0.0",
+  "description": "매일 1개 기업에 스포츠 마케팅 기획서를 작성하는 시스템",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "dev": "python3 -m http.server 3000"
+  }
+}

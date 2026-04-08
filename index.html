@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>스포츠 마케팅 기획서 시스템</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">⚡</div>
+      <div class="logo-text">Sports Marketing</div>
+      <div class="logo-sub">기획서 관리 시스템</div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">메뉴</div>
+      <div class="nav-item active" onclick="showPage('dashboard')">
+        <span class="nav-icon">📊</span> 대시보드
+      </div>
+      <div class="nav-item" onclick="showPage('proposal')">
+        <span class="nav-icon">📄</span> 오늘의 기획서
+      </div>
+      <div class="nav-item" onclick="showPage('companies')">
+        <span class="nav-icon">🏢</span> 기업 목록
+      </div>
+      <div class="nav-item" onclick="showPage('schedule')">
+        <span class="nav-icon">📅</span> 제출 일정
+      </div>
+      <div class="nav-section-title" style="margin-top:16px">관리</div>
+      <div class="nav-item" onclick="showPage('history')">
+        <span class="nav-icon">📋</span> 제출 이력
+      </div>
+    </nav>
+
+    <!-- Today's company quick info -->
+    <div class="sidebar-today" id="sidebar-today-info">
+      <div class="today-label">오늘의 기업</div>
+      <div class="today-company" id="sb-company-name">로딩 중...</div>
+      <div class="today-industry" id="sb-company-industry"></div>
+      <button class="today-btn" onclick="showPage('proposal')">기획서 열기</button>
+    </div>
+  </aside>
+
+  <!-- ── Main Content ── -->
+  <main class="main-content">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title">대시보드</div>
+      <div class="topbar-date" id="topbar-date"></div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost" onclick="showPage('schedule')">📅 일정 보기</button>
+        <button class="btn btn-accent" onclick="showPage('proposal')">📄 오늘 기획서</button>
+      </div>
+    </div>
+
+    <!-- ════════ DASHBOARD PAGE ════════ -->
+    <div class="page active" id="page-dashboard">
+      <div style="padding: 32px;">
+        <div class="page-header">
+          <h1>대시보드</h1>
+          <p>매일 1개 기업 스포츠 마케팅 기획서 제출 현황</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-label">총 대상 기업</div>
+            <div class="stat-value" id="stat-total">12</div>
+            <div class="stat-sub">등록된 기업 수</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">올해 제출 예정</div>
+            <div class="stat-value" id="stat-year">365</div>
+            <div class="stat-sub">기획서 (매일 1건)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">이번 달 제출</div>
+            <div class="stat-value" id="stat-month">0</div>
+            <div class="stat-sub">이번 달 기준</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">오늘 순번</div>
+            <div class="stat-value" id="stat-today-order">-</div>
+            <div class="stat-sub" id="stat-today-company">기업명</div>
+          </div>
+        </div>
+
+        <!-- Today's Proposal Banner -->
+        <div class="today-card" id="today-banner">
+          <div class="today-card-badge">TODAY</div>
+          <h2 id="today-company-name">로딩 중...</h2>
+          <div class="today-company-meta" id="today-company-meta"></div>
+          <div class="today-card-info">
+            <div class="today-info-item">
+              <div class="info-label">업종</div>
+              <div class="info-value" id="today-info-industry">-</div>
+            </div>
+            <div class="today-info-item">
+              <div class="info-label">예산 규모</div>
+              <div class="info-value" id="today-info-budget">-</div>
+            </div>
+            <div class="today-info-item">
+              <div class="info-label">핵심 스포츠</div>
+              <div class="info-value" id="today-info-sports">-</div>
+            </div>
+            <div class="today-info-item">
+              <div class="info-label">담당 부서</div>
+              <div class="info-value" id="today-info-contact">-</div>
+            </div>
+          </div>
+          <div class="today-card-actions">
+            <button class="btn-white" onclick="showPage('proposal')">📄 기획서 보기</button>
+            <button class="btn-outline-white" onclick="printProposal()">🖨️ 인쇄 / PDF</button>
+            <button class="btn-outline-white" onclick="downloadProposalText()">💾 텍스트 저장</button>
+          </div>
+        </div>
+
+        <!-- Weekly Schedule Preview -->
+        <div class="schedule-card">
+          <div class="card-header">
+            <span class="card-header-title">이번 주 제출 일정</span>
+            <button class="btn btn-outline" onclick="showPage('schedule')">전체 보기</button>
+          </div>
+          <table class="schedule-table">
+            <thead>
+              <tr>
+                <th>날짜</th>
+                <th>기업명</th>
+                <th>업종</th>
+                <th>예산 규모</th>
+                <th>핵심 스포츠</th>
+                <th>상태</th>
+              </tr>
+            </thead>
+            <tbody id="weekly-schedule-body">
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════ PROPOSAL PAGE ════════ -->
+    <div class="page" id="page-proposal">
+      <div class="proposal-toolbar">
+        <div class="proposal-toolbar-info">
+          <strong id="proposal-company-label">기획서</strong> 를 보고 있습니다
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-ghost" onclick="showPage('dashboard')">← 대시보드</button>
+          <button class="btn btn-outline" onclick="printProposal()">🖨️ 인쇄 / PDF 저장</button>
+          <button class="btn btn-primary" onclick="downloadProposalText()">💾 텍스트 내보내기</button>
+        </div>
+      </div>
+      <div class="proposal-wrapper">
+        <div id="proposal-content">
+          <!-- Proposal generated here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════ COMPANIES PAGE ════════ -->
+    <div class="page" id="page-companies">
+      <div style="padding: 32px;">
+        <div class="page-header">
+          <h1>기업 목록</h1>
+          <p>스포츠 마케팅 기획서 제출 대상 기업 (<span id="company-count">0</span>개)</p>
+        </div>
+        <div class="company-grid" id="company-grid">
+          <!-- Company cards generated here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════ SCHEDULE PAGE ════════ -->
+    <div class="page" id="page-schedule">
+      <div style="padding: 32px;">
+        <div class="page-header">
+          <h1>제출 일정</h1>
+          <p>향후 30일 기획서 제출 기업 스케줄</p>
+        </div>
+        <div class="schedule-card">
+          <div class="card-header">
+            <span class="card-header-title">30일 기획서 제출 일정</span>
+          </div>
+          <table class="schedule-table">
+            <thead>
+              <tr>
+                <th>날짜</th>
+                <th>요일</th>
+                <th>기업명</th>
+                <th>업종</th>
+                <th>예산 규모</th>
+                <th>핵심 스포츠</th>
+                <th>액션</th>
+              </tr>
+            </thead>
+            <tbody id="full-schedule-body">
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════ HISTORY PAGE ════════ -->
+    <div class="page" id="page-history">
+      <div style="padding: 32px;">
+        <div class="page-header">
+          <h1>제출 이력</h1>
+          <p>지난 30일간 기획서 제출 기록</p>
+        </div>
+        <div class="history-list" id="history-list">
+          <!-- History generated here -->
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Scripts -->
+<script src="data/companies.js"></script>
+<script src="js/proposal.js"></script>
+<script>
+  // ── App State ──
+  let currentCompany = null;
+  let currentPage = 'dashboard';
+
+  const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+  const PAGE_TITLES = {
+    dashboard: '대시보드',
+    proposal: '오늘의 기획서',
+    companies: '기업 목록',
+    schedule: '제출 일정',
+    history: '제출 이력'
+  };
+
+  // ── Page Navigation ──
+  function showPage(pageName) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-' + pageName).classList.add('active');
+
+    // Activate sidebar nav
+    const navItems = document.querySelectorAll('.nav-item');
+    navItems.forEach(item => {
+      if (item.getAttribute('onclick') && item.getAttribute('onclick').includes(`'${pageName}'`)) {
+        item.classList.add('active');
+      }
+    });
+
+    document.getElementById('topbar-title').textContent = PAGE_TITLES[pageName] || pageName;
+    currentPage = pageName;
+
+    // Lazy render
+    if (pageName === 'proposal') renderProposalPage();
+    if (pageName === 'companies') renderCompaniesPage();
+    if (pageName === 'schedule') renderFullSchedule();
+    if (pageName === 'history') renderHistory();
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ── Initialize ──
+  function init() {
+    const today = new Date();
+    currentCompany = getTodayCompany();
+
+    // Topbar date
+    document.getElementById('topbar-date').textContent =
+      today.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+
+    // Sidebar
+    document.getElementById('sb-company-name').textContent = currentCompany.name;
+    document.getElementById('sb-company-industry').textContent = currentCompany.industry;
+
+    // Stats
+    const dayOfYear = getDayOfYear(today);
+    const dayOfMonth = today.getDate();
+    document.getElementById('stat-today-order').textContent = (currentCompany.id);
+    document.getElementById('stat-today-company').textContent = currentCompany.name;
+    document.getElementById('stat-month').textContent = dayOfMonth;
+
+    // Today banner
+    document.getElementById('today-company-name').textContent = currentCompany.name + ' 기획서';
+    document.getElementById('today-company-meta').textContent =
+      `${currentCompany.contact} 귀중 · ${currentCompany.category}`;
+    document.getElementById('today-info-industry').textContent = currentCompany.industry;
+    document.getElementById('today-info-budget').textContent = currentCompany.budget_range;
+    document.getElementById('today-info-sports').textContent = currentCompany.sports.slice(0, 2).join(', ');
+    document.getElementById('today-info-contact').textContent = currentCompany.contact;
+
+    // Weekly schedule
+    renderWeeklySchedule();
+  }
+
+  function getDayOfYear(date) {
+    const start = new Date(date.getFullYear(), 0, 0);
+    const diff = date - start;
+    return Math.floor(diff / (1000 * 60 * 60 * 24));
+  }
+
+  // ── Weekly Schedule ──
+  function renderWeeklySchedule() {
+    const schedule = getSchedule(7);
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    let html = '';
+
+    schedule.forEach(item => {
+      const d = new Date(item.date);
+      d.setHours(0,0,0,0);
+      const isToday = d.getTime() === today.getTime();
+      const dateStr = item.date.toLocaleDateString('ko-KR', { month: 'short', day: 'numeric' });
+      const weekday = WEEKDAYS[item.date.getDay()];
+
+      html += `<tr class="${isToday ? 'today-row' : ''}">
+        <td>${dateStr} (${weekday}) ${isToday ? '<span class="tag tag-orange">오늘</span>' : ''}</td>
+        <td><strong>${item.company.name}</strong></td>
+        <td><span class="tag tag-blue">${item.company.industry}</span></td>
+        <td>${item.company.budget_range}</td>
+        <td>${item.company.sports.slice(0,2).join(', ')}</td>
+        <td><span class="tag ${isToday ? 'tag-orange' : 'tag-gray'}">${isToday ? '오늘' : '예정'}</span></td>
+      </tr>`;
+    });
+
+    document.getElementById('weekly-schedule-body').innerHTML = html;
+  }
+
+  // ── Proposal Page ──
+  function renderProposalPage() {
+    const proposal = generateProposal(currentCompany);
+    document.getElementById('proposal-company-label').textContent =
+      `${currentCompany.name} 스포츠 마케팅 기획서`;
+    document.getElementById('proposal-content').innerHTML = renderProposal(proposal);
+  }
+
+  // ── Companies Page ──
+  function renderCompaniesPage() {
+    document.getElementById('company-count').textContent = COMPANIES.length;
+    let html = '';
+    COMPANIES.forEach(company => {
+      const sports = company.sports.map(s => `<span class="sport-tag">${s}</span>`).join('');
+      html += `<div class="company-card" onclick="viewCompanyProposal(${company.id})">
+        <div class="company-card-header">
+          <div class="company-name">${company.name}</div>
+          <div class="company-industry">${company.industry}</div>
+        </div>
+        <div><span class="tag tag-blue">${company.category}</span></div>
+        <div class="company-sports" style="margin-top:10px;">${sports}</div>
+        <div class="company-budget">예산: <strong>${company.budget_range}</strong></div>
+        <div class="company-angle">${company.proposal_angle}</div>
+      </div>`;
+    });
+    document.getElementById('company-grid').innerHTML = html;
+  }
+
+  function viewCompanyProposal(companyId) {
+    const company = COMPANIES.find(c => c.id === companyId);
+    if (company) {
+      currentCompany = company;
+      showPage('proposal');
+    }
+  }
+
+  // ── Full Schedule ──
+  function renderFullSchedule() {
+    const schedule = getSchedule(30);
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    let html = '';
+
+    schedule.forEach(item => {
+      const d = new Date(item.date);
+      d.setHours(0,0,0,0);
+      const isToday = d.getTime() === today.getTime();
+      const dateStr = item.date.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' });
+      const weekday = WEEKDAYS[item.date.getDay()];
+
+      html += `<tr class="${isToday ? 'today-row' : ''}">
+        <td>${dateStr} ${isToday ? '<span class="tag tag-orange">오늘</span>' : ''}</td>
+        <td>${weekday}요일</td>
+        <td><strong>${item.company.name}</strong></td>
+        <td><span class="tag tag-blue">${item.company.industry}</span></td>
+        <td>${item.company.budget_range}</td>
+        <td>${item.company.sports.slice(0,2).join(', ')}</td>
+        <td>
+          <button class="btn btn-outline" style="padding:4px 12px;font-size:11px;"
+            onclick="viewCompanyProposal(${item.company.id})">기획서 보기</button>
+        </td>
+      </tr>`;
+    });
+
+    document.getElementById('full-schedule-body').innerHTML = html;
+  }
+
+  // ── History ──
+  function renderHistory() {
+    const today = new Date();
+    let html = '';
+
+    // Generate past 30 days history
+    for (let i = 29; i >= 0; i--) {
+      const date = new Date(today);
+      date.setDate(today.getDate() - i);
+      const company = getCompanyByDate(date);
+      const dateStr = date.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
+      const isToday = i === 0;
+
+      html += `<div class="history-item">
+        <div class="history-date">${dateStr}</div>
+        <div>
+          <div class="history-company">${company.name}</div>
+          <div class="history-industry">${company.industry} · ${company.budget_range}</div>
+        </div>
+        <div class="history-action">
+          <span class="tag ${isToday ? 'tag-orange' : 'tag-green'}">${isToday ? '오늘' : '제출 완료'}</span>
+          <button class="btn btn-ghost" style="padding:4px 12px;font-size:11px;"
+            onclick="viewCompanyProposal(${company.id})">보기</button>
+        </div>
+      </div>`;
+    }
+
+    document.getElementById('history-list').innerHTML = html;
+  }
+
+  // ── Print / Export ──
+  function printProposal() {
+    // Ensure proposal is rendered before printing
+    if (currentPage !== 'proposal') {
+      renderProposalPage();
+    }
+    // Switch to proposal page view for printing
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-proposal').classList.add('active');
+    setTimeout(() => window.print(), 100);
+  }
+
+  function downloadProposalText() {
+    const text = exportProposalText(currentCompany);
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${currentCompany.name}_스포츠마케팅기획서_${new Date().toISOString().slice(0,10)}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  // ── Run ──
+  init();
+</script>
+</body>
+</html>
