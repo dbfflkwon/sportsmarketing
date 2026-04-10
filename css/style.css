@@ -178,6 +178,9 @@ body {
 .btn-accent:hover { background: #e05a00; }
 .btn-ghost { background: transparent; color: var(--text-muted); border: 1.5px solid var(--border); }
 .btn-ghost:hover { background: var(--bg); color: var(--text); }
+.btn-success { background: var(--success); color: white; }
+.btn-success:hover { background: #006644; }
+.btn-submitted { background: #e3fff4 !important; color: var(--success) !important; border: 1.5px solid var(--success) !important; }
 
 /* ── Page Content ── */
 .page { padding: 32px; display: none; }
@@ -219,6 +222,9 @@ body {
   color: var(--text-muted);
   margin-top: 2px;
 }
+.stat-card-today { border-top: 3px solid var(--accent); }
+.stat-card-submitted { border-top: 3px solid var(--success) !important; }
+.stat-card-submitted .stat-value { color: var(--success); }
 
 /* ── Today's Proposal Card ── */
 .today-card {
@@ -366,8 +372,17 @@ body {
   justify-content: space-between;
   align-items: center;
 }
-.proposal-toolbar-info { font-size: 14px; color: var(--text-muted); }
+.proposal-toolbar-info { font-size: 14px; color: var(--text-muted); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .proposal-toolbar-info strong { color: var(--text); }
+.submit-status-badge {
+  font-size: 12px;
+  font-weight: 600;
+  background: #e3fff4;
+  color: var(--success);
+  padding: 3px 10px;
+  border-radius: 20px;
+  border: 1px solid #b3f0d8;
+}
 
 .proposal-wrapper {
   max-width: 900px;
@@ -733,13 +748,19 @@ body {
   border: 1px solid var(--border);
   padding: 16px 20px;
   display: grid;
-  grid-template-columns: 120px 1fr auto;
+  grid-template-columns: 140px 1fr auto;
   align-items: center;
   gap: 16px;
+  transition: border-color 0.15s;
+}
+.history-item-submitted {
+  border-left: 3px solid var(--success);
+  background: #fafffe;
 }
 .history-date { font-size: 13px; color: var(--text-muted); }
 .history-company { font-size: 14px; font-weight: 600; }
 .history-industry { font-size: 12px; color: var(--text-muted); }
+.history-sub-time { font-size: 11px; color: var(--success); margin-top: 3px; font-weight: 600; }
 .history-action {
   display: flex;
   gap: 8px;
