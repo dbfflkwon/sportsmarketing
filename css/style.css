@@ -746,6 +746,177 @@ body {
   align-items: center;
 }
 
+/* ── Progress Card ── */
+.progress-card {
+  background: white;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  padding: 20px 24px;
+  margin-bottom: 24px;
+}
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.progress-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.progress-pct {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--primary);
+}
+.progress-bar-wrap {
+  background: var(--border);
+  border-radius: 8px;
+  height: 12px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), #4d88ff);
+  border-radius: 8px;
+  transition: width 0.6s ease, background 0.4s;
+}
+.progress-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ── Stat Card Highlight ── */
+.stat-card-highlight {
+  border-color: var(--success);
+  background: linear-gradient(135deg, #f0fff8 0%, #e3fff4 100%);
+}
+.stat-card-highlight .stat-value {
+  color: var(--success);
+}
+
+/* ── Submit Buttons ── */
+.btn-submit-done {
+  background: rgba(255,255,255,0.15);
+  color: white;
+  border: 1.5px solid rgba(255,255,255,0.5);
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-submit-done:hover { background: rgba(255,255,255,0.25); border-color: white; }
+.btn-submit-done.btn-submitted {
+  background: var(--success);
+  border-color: var(--success);
+  cursor: default;
+  opacity: 0.9;
+}
+
+.btn-success {
+  background: var(--success);
+  color: white;
+}
+.btn-success:hover { background: #006644; }
+.btn-success.btn-submitted {
+  opacity: 0.7;
+  cursor: default;
+}
+
+/* ── Tags ── */
+.tag-red { background: #ffe3e3; color: #c0392b; }
+
+/* ── Sidebar Submit Status ── */
+.sb-submitted-badge {
+  display: inline-block;
+  background: var(--success);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 10px;
+  margin-top: 4px;
+}
+
+/* ── Company Card (Today) ── */
+.company-card-today {
+  border: 2px solid var(--accent);
+  position: relative;
+}
+.today-company-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: var(--accent);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  letter-spacing: 1px;
+}
+
+/* ── History Stats ── */
+.history-stats {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.hstat-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 24px;
+  text-align: center;
+  min-width: 120px;
+}
+.hstat-val {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--primary);
+}
+.hstat-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* ── History Today row ── */
+.history-today {
+  background: #f0f4ff;
+  border-color: var(--primary) !important;
+}
+
+/* ── Toast Notification ── */
+.toast {
+  position: fixed;
+  bottom: 32px;
+  right: 32px;
+  background: var(--text);
+  color: white;
+  padding: 14px 22px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all 0.3s ease;
+  z-index: 999;
+  max-width: 360px;
+}
+.toast.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+.toast.toast-success { background: var(--success); }
+.toast.toast-info { background: var(--primary); }
+.toast.toast-error { background: #c0392b; }
+
 /* ── Print Styles ── */
 @media print {
   .sidebar, .topbar, .proposal-toolbar, .today-card-actions, .topbar-actions { display: none !important; }

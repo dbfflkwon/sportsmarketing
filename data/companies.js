@@ -146,6 +146,102 @@ const COMPANIES = [
     key_message: "안전하고 건강한 삶을 지키는 파트너",
     pain_points: ["보험 부정적 이미지 탈피", "건강보험 시장 확대"],
     proposal_angle: "건강 마라톤 대회 후원 + 완주 연계 보험 혜택 캠페인"
+  },
+  {
+    id: 13,
+    name: "신한은행",
+    industry: "금융",
+    category: "대기업",
+    contact: "마케팅전략부",
+    sports: ["야구", "수영", "마라톤"],
+    budget_range: "3억~12억",
+    key_message: "더 나은 내일을 위한 금융 파트너, 스포츠와 함께 성장",
+    pain_points: ["모바일 뱅킹 경쟁 심화", "MZ세대 브랜드 관심도 하락"],
+    proposal_angle: "국가대표 선수 후원 연계 '금융 도전 정신' 브랜드 캠페인"
+  },
+  {
+    id: 14,
+    name: "LG전자",
+    industry: "전자/가전",
+    category: "대기업",
+    contact: "글로벌마케팅팀",
+    sports: ["골프", "테니스", "배구"],
+    budget_range: "5억~20억",
+    key_message: "LG의 혁신 기술이 스포츠 경험을 새롭게 정의한다",
+    pain_points: ["프리미엄 가전 이미지 강화", "스포츠 팬층과의 접점 확대"],
+    proposal_angle: "OLED TV·AI 가전과 스포츠 시청 경험 융합 체험 마케팅"
+  },
+  {
+    id: 15,
+    name: "배달의민족(우아한형제들)",
+    industry: "IT/푸드테크",
+    category: "스타트업/유니콘",
+    contact: "브랜드마케팅팀",
+    sports: ["e스포츠", "축구", "러닝"],
+    budget_range: "2억~12억",
+    key_message: "배달도 스포츠처럼, 빠르고 정확하게",
+    pain_points: ["배달비 이슈로 인한 소비자 불만", "경쟁 플랫폼 대비 차별화"],
+    proposal_angle: "e스포츠 선수단 후원 + 게임·스포츠 팬 커뮤니티 배달 프로모션"
+  },
+  {
+    id: 16,
+    name: "하이트진로",
+    industry: "주류/음료",
+    category: "대기업",
+    contact: "마케팅부",
+    sports: ["야구", "축구", "e스포츠"],
+    budget_range: "3억~15억",
+    key_message: "경기장의 짜릿함, 하이트진로와 함께",
+    pain_points: ["주류 광고 규제 강화 대응", "소주·맥주 외 카테고리 확장"],
+    proposal_angle: "프로야구·K리그 경기장 현장 소비 경험 마케팅 + 팬 이벤트 연동"
+  },
+  {
+    id: 17,
+    name: "아모레퍼시픽",
+    industry: "화장품/뷰티",
+    category: "대기업",
+    contact: "스포츠마케팅팀",
+    sports: ["요가", "테니스", "골프"],
+    budget_range: "2억~10억",
+    key_message: "아름다움과 건강함이 만나는 액티브 뷰티",
+    pain_points: ["여성 스포츠 시장 공략 미흡", "스포츠·아웃도어 뷰티 카테고리 개척"],
+    proposal_angle: "여성 스포츠 선수 앰배서더 활용 '액티브 뷰티' 라이프스타일 캠페인"
+  },
+  {
+    id: 18,
+    name: "쿠팡",
+    industry: "이커머스",
+    category: "대기업",
+    contact: "마케팅팀",
+    sports: ["야구", "배구", "e스포츠"],
+    budget_range: "5억~25억",
+    key_message: "로켓배송처럼 빠른 스포츠 순간, 쿠팡과 함께",
+    pain_points: ["쿠팡플레이 스포츠 콘텐츠 활성화", "유료 멤버십 가입자 확대"],
+    proposal_angle: "쿠팡플레이 스포츠 중계 연계 로켓배송 스포츠용품 프로모션"
+  },
+  {
+    id: 19,
+    name: "KT",
+    industry: "통신/미디어",
+    category: "대기업",
+    contact: "마케팅본부",
+    sports: ["e스포츠", "야구", "농구"],
+    budget_range: "5억~20억",
+    key_message: "KT의 기가인터넷이 스포츠의 미래를 연결한다",
+    pain_points: ["통신 3사 간 차별화 부족", "젊은층 통신 서비스 이탈"],
+    proposal_angle: "KT 위즈(야구단) 팬 마케팅 강화 + e스포츠 중계 기술 체험 플랫폼"
+  },
+  {
+    id: 20,
+    name: "기아",
+    industry: "자동차",
+    category: "대기업",
+    contact: "브랜드커뮤니케이션팀",
+    sports: ["테니스", "축구", "F1"],
+    budget_range: "8억~40억",
+    key_message: "Movement that inspires - 스포츠처럼 역동적인 기아",
+    pain_points: ["프리미엄 브랜드 이미지 강화", "EV 라인업 인지도 확대"],
+    proposal_angle: "글로벌 테니스 대회(AO) 공식 파트너십 활용 EV 브랜드 체험 캠페인"
   }
 ];
 
@@ -154,7 +250,7 @@ function getTodayCompany() {
   const today = new Date();
   const startDate = new Date('2026-01-01');
   const dayDiff = Math.floor((today - startDate) / (1000 * 60 * 60 * 24));
-  const index = dayDiff % COMPANIES.length;
+  const index = ((dayDiff % COMPANIES.length) + COMPANIES.length) % COMPANIES.length;
   return COMPANIES[index];
 }
 
