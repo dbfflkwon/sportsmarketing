@@ -746,6 +746,55 @@ body {
   align-items: center;
 }
 
+/* ── Submit Button ── */
+.btn-submit {
+  background: var(--success);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-submit:hover { background: #006644; }
+
+/* ── Progress Card ── */
+.progress-card {
+  background: white;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  padding: 20px;
+  margin-bottom: 24px;
+}
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.progress-bar-outer {
+  background: var(--border);
+  border-radius: 8px;
+  height: 10px;
+  overflow: hidden;
+}
+.progress-bar-inner {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--success));
+  border-radius: 8px;
+  transition: width 0.5s ease;
+}
+
+/* ── History today highlight ── */
+.history-item-today {
+  border-left: 3px solid var(--accent);
+}
+
 /* ── Print Styles ── */
 @media print {
   .sidebar, .topbar, .proposal-toolbar, .today-card-actions, .topbar-actions { display: none !important; }

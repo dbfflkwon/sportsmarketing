@@ -94,7 +94,10 @@
 
         <!-- Today's Proposal Banner -->
         <div class="today-card" id="today-banner">
-          <div class="today-card-badge">TODAY</div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
+            <div class="today-card-badge">TODAY</div>
+            <div id="today-submit-badge"></div>
+          </div>
           <h2 id="today-company-name">로딩 중...</h2>
           <div class="today-company-meta" id="today-company-meta"></div>
           <div class="today-card-info">
@@ -115,10 +118,27 @@
               <div class="info-value" id="today-info-contact">-</div>
             </div>
           </div>
+          <div id="today-proposal-angle" style="font-size:13px;opacity:0.85;margin-bottom:16px;line-height:1.6;"></div>
           <div class="today-card-actions">
             <button class="btn-white" onclick="showPage('proposal')">📄 기획서 보기</button>
-            <button class="btn-outline-white" onclick="printProposal()">🖨️ 인쇄 / PDF</button>
-            <button class="btn-outline-white" onclick="downloadProposalText()">💾 텍스트 저장</button>
+            <button class="btn-outline-white" onclick="downloadProposalHTML()">🌐 HTML 저장</button>
+            <button class="btn-outline-white" onclick="copyEmailDraft()">✉️ 이메일 초안</button>
+            <button class="btn-outline-white" onclick="markSubmitted()">✅ 제출 완료</button>
+          </div>
+        </div>
+
+        <!-- Submission Progress -->
+        <div class="progress-card" id="progress-card">
+          <div class="progress-header">
+            <span class="card-header-title">이번 달 제출 현황</span>
+            <span id="progress-ratio" style="font-size:13px;font-weight:700;color:var(--primary)">0/0</span>
+          </div>
+          <div class="progress-bar-outer">
+            <div class="progress-bar-inner" id="progress-bar-fill"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-top:6px;">
+            <span id="progress-submitted-count">제출 완료 0건</span>
+            <span id="progress-pending-count">미제출 0건</span>
           </div>
         </div>
 
@@ -151,11 +171,15 @@
       <div class="proposal-toolbar">
         <div class="proposal-toolbar-info">
           <strong id="proposal-company-label">기획서</strong> 를 보고 있습니다
+          <span id="proposal-submit-status" style="margin-left:12px;"></span>
         </div>
-        <div style="display:flex;gap:8px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-ghost" onclick="showPage('dashboard')">← 대시보드</button>
-          <button class="btn btn-outline" onclick="printProposal()">🖨️ 인쇄 / PDF 저장</button>
-          <button class="btn btn-primary" onclick="downloadProposalText()">💾 텍스트 내보내기</button>
+          <button class="btn btn-ghost" onclick="copyEmailDraft()">✉️ 이메일 초안</button>
+          <button class="btn btn-outline" onclick="downloadProposalHTML()">🌐 HTML 저장</button>
+          <button class="btn btn-outline" onclick="printProposal()">🖨️ 인쇄 / PDF</button>
+          <button class="btn btn-primary" onclick="downloadProposalText()">💾 텍스트 저장</button>
+          <button class="btn btn-submit" id="btn-submit-proposal" onclick="markSubmitted()">✅ 제출 완료 표시</button>
         </div>
       </div>
       <div class="proposal-wrapper">
@@ -241,6 +265,102 @@
     history: '제출 이력'
   };
 
+  // ── Submission Tracking (localStorage) ──
+  function getSubmissions() {
+    try { return JSON.parse(localStorage.getItem('sm_submissions') || '{}'); }
+    catch { return {}; }
+  }
+
+  function saveSubmission(company, dateKey) {
+    const data = getSubmissions();
+    data[dateKey] = {
+      company: company.name,
+      companyId: company.id,
+      industry: company.industry,
+      submittedAt: new Date().toISOString()
+    };
+    localStorage.setItem('sm_submissions', JSON.stringify(data));
+  }
+
+  function getSubmission(date) {
+    const key = dateToKey(date);
+    return getSubmissions()[key] || null;
+  }
+
+  function dateToKey(date) {
+    return date.toISOString().slice(0, 10);
+  }
+
+  function markSubmitted() {
+    const today = new Date();
+    const key = dateToKey(today);
+    const existing = getSubmissions()[key];
+    if (existing) {
+      if (!confirm(`이미 오늘(${currentCompany.name}) 제출 완료로 표시되어 있습니다.\n다시 표시하시겠습니까?`)) return;
+    }
+    saveSubmission(currentCompany, key);
+    updateSubmitUI();
+    showToast(`✅ ${currentCompany.name} 기획서가 제출 완료로 표시되었습니다.`);
+  }
+
+  function updateSubmitUI() {
+    const today = new Date();
+    const sub = getSubmission(today);
+    const todayBadge = document.getElementById('today-submit-badge');
+    const statusSpan = document.getElementById('proposal-submit-status');
+    const submitBtn = document.getElementById('btn-submit-proposal');
+
+    if (sub) {
+      const time = new Date(sub.submittedAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+      if (todayBadge) todayBadge.innerHTML = `<div style="background:rgba(0,135,90,0.2);border:1px solid rgba(0,135,90,0.4);color:#b8ffde;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;">✅ ${time} 제출 완료</div>`;
+      if (statusSpan) statusSpan.innerHTML = `<span style="color:var(--success);font-weight:700;font-size:12px;">✅ 오늘 ${time} 제출 완료</span>`;
+      if (submitBtn) { submitBtn.textContent = '✅ 제출 완료됨'; submitBtn.style.background = 'var(--success)'; }
+    } else {
+      if (todayBadge) todayBadge.innerHTML = `<div style="background:rgba(255,107,0,0.2);border:1px solid rgba(255,107,0,0.4);color:#ffd4b3;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;">⏳ 미제출</div>`;
+      if (statusSpan) statusSpan.innerHTML = `<span style="color:var(--accent);font-weight:700;font-size:12px;">⏳ 오늘 미제출</span>`;
+      if (submitBtn) { submitBtn.textContent = '✅ 제출 완료 표시'; submitBtn.style.background = ''; }
+    }
+    updateProgressCard();
+  }
+
+  function updateProgressCard() {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = today.getMonth();
+    const daysInMonth = today.getDate(); // days passed this month (including today)
+    const subs = getSubmissions();
+    let submitted = 0;
+    for (let d = 1; d <= daysInMonth; d++) {
+      const date = new Date(year, month, d);
+      const key = dateToKey(date);
+      if (subs[key]) submitted++;
+    }
+    const pct = daysInMonth > 0 ? Math.round((submitted / daysInMonth) * 100) : 0;
+    const el = document.getElementById('progress-ratio');
+    const fill = document.getElementById('progress-bar-fill');
+    const sc = document.getElementById('progress-submitted-count');
+    const pc = document.getElementById('progress-pending-count');
+    if (el) el.textContent = `${submitted}/${daysInMonth}`;
+    if (fill) fill.style.width = pct + '%';
+    if (sc) sc.textContent = `제출 완료 ${submitted}건`;
+    if (pc) pc.textContent = `미제출 ${daysInMonth - submitted}건`;
+  }
+
+  // ── Toast Notification ──
+  function showToast(msg) {
+    let toast = document.getElementById('sm-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'sm-toast';
+      toast.style.cssText = 'position:fixed;bottom:32px;right:32px;background:#172b4d;color:white;padding:14px 20px;border-radius:8px;font-size:14px;font-weight:600;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,0.3);transition:opacity 0.3s;';
+      document.body.appendChild(toast);
+    }
+    toast.textContent = msg;
+    toast.style.opacity = '1';
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => { toast.style.opacity = '0'; }, 3000);
+  }
+
   // ── Page Navigation ──
   function showPage(pageName) {
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -281,9 +401,8 @@
     document.getElementById('sb-company-industry').textContent = currentCompany.industry;
 
     // Stats
-    const dayOfYear = getDayOfYear(today);
     const dayOfMonth = today.getDate();
-    document.getElementById('stat-today-order').textContent = (currentCompany.id);
+    document.getElementById('stat-today-order').textContent = currentCompany.id;
     document.getElementById('stat-today-company').textContent = currentCompany.name;
     document.getElementById('stat-month').textContent = dayOfMonth;
 
@@ -295,6 +414,10 @@
     document.getElementById('today-info-budget').textContent = currentCompany.budget_range;
     document.getElementById('today-info-sports').textContent = currentCompany.sports.slice(0, 2).join(', ');
     document.getElementById('today-info-contact').textContent = currentCompany.contact;
+    document.getElementById('today-proposal-angle').textContent = '💡 ' + currentCompany.proposal_angle;
+
+    // Submission status
+    updateSubmitUI();
 
     // Weekly schedule
     renderWeeklySchedule();
@@ -339,6 +462,7 @@
     document.getElementById('proposal-company-label').textContent =
       `${currentCompany.name} 스포츠 마케팅 기획서`;
     document.getElementById('proposal-content').innerHTML = renderProposal(proposal);
+    updateSubmitUI();
   }
 
   // ── Companies Page ──
@@ -374,6 +498,7 @@
     const schedule = getSchedule(30);
     const today = new Date();
     today.setHours(0,0,0,0);
+    const subs = getSubmissions();
     let html = '';
 
     schedule.forEach(item => {
@@ -382,18 +507,27 @@
       const isToday = d.getTime() === today.getTime();
       const dateStr = item.date.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' });
       const weekday = WEEKDAYS[item.date.getDay()];
+      const key = dateToKey(item.date);
+      const sub = subs[key];
+      const submittedTime = sub ? new Date(sub.submittedAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) : null;
+
+      let statusCell;
+      if (sub) {
+        statusCell = `<span class="tag tag-green">✅ ${submittedTime}</span>`;
+      } else if (isToday) {
+        statusCell = `<span class="tag tag-orange">오늘</span>`;
+      } else {
+        statusCell = `<span class="tag tag-gray">예정</span>`;
+      }
 
       html += `<tr class="${isToday ? 'today-row' : ''}">
-        <td>${dateStr} ${isToday ? '<span class="tag tag-orange">오늘</span>' : ''}</td>
+        <td>${dateStr} ${isToday ? '<span class="tag tag-orange">TODAY</span>' : ''}</td>
         <td>${weekday}요일</td>
         <td><strong>${item.company.name}</strong></td>
         <td><span class="tag tag-blue">${item.company.industry}</span></td>
         <td>${item.company.budget_range}</td>
         <td>${item.company.sports.slice(0,2).join(', ')}</td>
-        <td>
-          <button class="btn btn-outline" style="padding:4px 12px;font-size:11px;"
-            onclick="viewCompanyProposal(${item.company.id})">기획서 보기</button>
-        </td>
+        <td>${statusCell}</td>
       </tr>`;
     });
 
@@ -403,24 +537,43 @@
   // ── History ──
   function renderHistory() {
     const today = new Date();
+    const subs = getSubmissions();
     let html = '';
 
-    // Generate past 30 days history
-    for (let i = 29; i >= 0; i--) {
+    // Generate past 30 days history (newest first)
+    for (let i = 0; i <= 29; i++) {
       const date = new Date(today);
       date.setDate(today.getDate() - i);
       const company = getCompanyByDate(date);
       const dateStr = date.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
+      const weekday = WEEKDAYS[date.getDay()];
       const isToday = i === 0;
+      const key = dateToKey(date);
+      const sub = subs[key];
+      const submittedTime = sub ? new Date(sub.submittedAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) : null;
 
-      html += `<div class="history-item">
-        <div class="history-date">${dateStr}</div>
+      let statusTag, statusNote;
+      if (isToday) {
+        statusTag = sub
+          ? `<span class="tag tag-green">✅ ${submittedTime} 제출</span>`
+          : `<span class="tag tag-orange">⏳ 오늘 (미제출)</span>`;
+        statusNote = sub ? '' : `<button class="btn btn-accent" style="padding:4px 12px;font-size:11px;" onclick="markSubmitted()">제출 완료 표시</button>`;
+      } else {
+        statusTag = sub
+          ? `<span class="tag tag-green">✅ ${submittedTime} 제출</span>`
+          : `<span class="tag tag-gray">미기록</span>`;
+        statusNote = '';
+      }
+
+      html += `<div class="history-item ${isToday ? 'history-item-today' : ''}">
+        <div class="history-date">${dateStr}<br><span style="font-size:11px;">${weekday}요일</span></div>
         <div>
           <div class="history-company">${company.name}</div>
           <div class="history-industry">${company.industry} · ${company.budget_range}</div>
         </div>
         <div class="history-action">
-          <span class="tag ${isToday ? 'tag-orange' : 'tag-green'}">${isToday ? '오늘' : '제출 완료'}</span>
+          ${statusTag}
+          ${statusNote}
           <button class="btn btn-ghost" style="padding:4px 12px;font-size:11px;"
             onclick="viewCompanyProposal(${company.id})">보기</button>
         </div>
@@ -432,11 +585,7 @@
 
   // ── Print / Export ──
   function printProposal() {
-    // Ensure proposal is rendered before printing
-    if (currentPage !== 'proposal') {
-      renderProposalPage();
-    }
-    // Switch to proposal page view for printing
+    if (currentPage !== 'proposal') renderProposalPage();
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.getElementById('page-proposal').classList.add('active');
     setTimeout(() => window.print(), 100);
@@ -444,15 +593,37 @@
 
   function downloadProposalText() {
     const text = exportProposalText(currentCompany);
-    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const dateStr = new Date().toISOString().slice(0, 10);
+    downloadBlob(text, `${currentCompany.name}_스포츠마케팅기획서_${dateStr}.txt`, 'text/plain;charset=utf-8');
+  }
+
+  function downloadProposalHTML() {
+    const html = exportProposalHTML(currentCompany);
+    const dateStr = new Date().toISOString().slice(0, 10);
+    downloadBlob(html, `${currentCompany.name}_스포츠마케팅기획서_${dateStr}.html`, 'text/html;charset=utf-8');
+    showToast(`📄 ${currentCompany.name} 기획서 HTML 파일이 저장되었습니다.`);
+  }
+
+  function downloadBlob(content, filename, type) {
+    const blob = new Blob([content], { type });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${currentCompany.name}_스포츠마케팅기획서_${new Date().toISOString().slice(0,10)}.txt`;
+    a.download = filename;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+  }
+
+  function copyEmailDraft() {
+    const draft = generateEmailDraft(currentCompany);
+    navigator.clipboard.writeText(draft).then(() => {
+      showToast(`✉️ ${currentCompany.name} 이메일 초안이 클립보드에 복사되었습니다.`);
+    }).catch(() => {
+      // Fallback: show in prompt
+      prompt('이메일 초안을 복사하세요 (Ctrl+A → Ctrl+C):', draft);
+    });
   }
 
   // ── Run ──

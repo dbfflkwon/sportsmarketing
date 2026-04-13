@@ -345,6 +345,119 @@ function printProposal() {
   window.print();
 }
 
+// 기획서 HTML 파일 내보내기 (독립 실행형)
+function exportProposalHTML(company) {
+  const proposal = generateProposal(company);
+  const bodyHtml = renderProposal(proposal);
+
+  const css = `
+:root{--primary:#0052cc;--primary-dark:#003d99;--accent:#ff6b00;--accent-light:#fff3e8;--success:#00875a;--bg:#f4f5f7;--border:#dfe1e6;--text:#172b4d;--text-muted:#5e6c84}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Apple SD Gothic Neo','Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;padding:40px}
+.proposal-doc{background:white;border-radius:12px;box-shadow:0 4px 24px rgba(0,0,50,.08);overflow:hidden;max-width:900px;margin:0 auto}
+.proposal-cover{background:linear-gradient(145deg,#0a1628 0%,#0052cc 100%);color:white;padding:60px 56px;min-height:380px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.proposal-cover::after{content:'';position:absolute;bottom:-80px;right:-80px;width:300px;height:300px;background:rgba(255,255,255,.04);border-radius:50%}
+.cover-badge{display:inline-block;border:1px solid rgba(255,107,0,.6);color:var(--accent);font-size:11px;font-weight:700;padding:4px 12px;border-radius:4px;letter-spacing:2px;margin-bottom:32px;width:fit-content}
+.cover-logo{font-size:13px;font-weight:600;opacity:.7;margin-bottom:12px}
+.cover-title{font-size:30px;font-weight:800;line-height:1.3;margin-bottom:12px}
+.cover-subtitle{font-size:15px;opacity:.7;margin-bottom:32px}
+.cover-divider{width:60px;height:3px;background:var(--accent);border-radius:2px;margin-bottom:28px}
+.cover-meta{display:flex;flex-direction:column;gap:8px}
+.cover-meta-item{display:flex;gap:16px;font-size:13px}
+.meta-label{opacity:.5;min-width:60px}
+.meta-value{font-weight:600}
+.proposal-body{padding:40px 56px}
+.proposal-section{margin-bottom:48px;padding-bottom:40px;border-bottom:1px solid var(--border)}
+.proposal-section:last-child{border-bottom:none}
+.section-title{font-size:18px;font-weight:800;color:var(--primary);margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid var(--primary)}
+.section-content{font-size:14px;line-height:1.8;color:var(--text)}
+.subsection{margin:20px 0}
+.subsection-title{font-size:15px;font-weight:700;color:var(--text);margin-bottom:8px}
+.subsection-content{font-size:14px;line-height:1.8;color:var(--text);padding-left:16px;border-left:3px solid var(--border)}
+.objective-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.objective-card{background:var(--bg);border-radius:8px;padding:14px 16px;border:1px solid var(--border)}
+.obj-label{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--text-muted);letter-spacing:.5px}
+.obj-target{font-size:13px;font-weight:600;color:var(--primary);margin-top:4px}
+.program-card{background:var(--bg);border-radius:8px;padding:16px 20px;margin-bottom:12px;border:1px solid var(--border)}
+.program-header{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.program-name{font-size:14px;font-weight:700;color:var(--text);flex:1}
+.program-period{font-size:11px;background:#e3f0ff;color:var(--primary);padding:2px 8px;border-radius:4px;font-weight:600}
+.program-budget-ratio{font-size:11px;background:var(--accent-light);color:var(--accent);padding:2px 8px;border-radius:4px;font-weight:700}
+.program-desc{font-size:13px;color:var(--text-muted);margin-bottom:8px}
+.program-kpi{font-size:12px;font-weight:600;color:var(--success);background:#e3fff4;display:inline-block;padding:3px 10px;border-radius:4px}
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.timeline-item{background:var(--bg);border-radius:8px;padding:16px;border:1px solid var(--border);border-top:3px solid var(--primary)}
+.timeline-phase{font-size:12px;font-weight:800;color:var(--primary);text-transform:uppercase}
+.timeline-period{font-size:11px;color:var(--text-muted);margin:4px 0 10px}
+.timeline-tasks{list-style:none;font-size:12px;color:var(--text);line-height:1.8}
+.timeline-tasks li::before{content:'• ';color:var(--accent);font-weight:700}
+.budget-header{font-size:14px;margin-bottom:16px;color:var(--text-muted)}
+.budget-header strong{color:var(--primary);font-size:16px}
+.budget-table{display:flex;flex-direction:column;gap:8px}
+.budget-row{display:grid;grid-template-columns:140px 1fr 50px 1fr;align-items:center;gap:12px;font-size:13px}
+.budget-item{font-weight:600}
+.budget-bar-wrap{background:var(--border);border-radius:4px;height:8px;overflow:hidden}
+.budget-bar{height:100%;background:linear-gradient(90deg,var(--primary),#4d88ff);border-radius:4px}
+.budget-ratio{font-weight:700;color:var(--primary)}
+.budget-note{color:var(--text-muted);font-size:12px}
+.roi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+.roi-card{background:var(--bg);border-radius:8px;padding:16px 20px;border:1px solid var(--border)}
+.roi-category{font-size:12px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.roi-desc{font-size:13px;color:var(--text-muted);margin-bottom:10px}
+.roi-value{font-size:13px;font-weight:700;color:var(--success)}
+.credentials-list{list-style:none;display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+.credentials-list li{font-size:13px;padding:10px 14px;background:var(--bg);border-radius:6px;border-left:3px solid var(--success);color:var(--text)}
+@media print{body{padding:0}}.proposal-doc{page-break-inside:avoid}
+`;
+
+  return `<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${proposal.meta.title}</title>
+  <style>${css}</style>
+</head>
+<body>
+  ${bodyHtml}
+</body>
+</html>`;
+}
+
+// 이메일 초안 생성
+function generateEmailDraft(company) {
+  const today = new Date();
+  const dateStr = today.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
+
+  return `제목: [스포츠 마케팅 파트너십 제안] ${company.name} ${company.contact} 귀중
+
+안녕하세요, ${company.contact} 담당자님.
+
+저희는 스포츠 마케팅 전문 에이전시입니다.
+
+${company.name}의 "${company.key_message}" 목표 달성을 위한 스포츠 마케팅 파트너십을 제안드리고자 연락드립니다.
+
+■ 핵심 제안
+${company.proposal_angle}
+
+■ 관심 종목
+${company.sports.join(', ')}
+
+■ 예상 투자 규모
+${company.budget_range}
+
+■ 주요 해결 과제
+${company.pain_points.map((p, i) => `${i + 1}. ${p}`).join('\n')}
+
+첨부된 기획서를 검토해 주시면 감사하겠습니다.
+미팅 일정을 조율하여 더 자세한 내용을 말씀드리고 싶습니다.
+
+감사합니다.
+
+${dateStr}
+스포츠마케팅 에이전시 드림`;
+}
+
 // 기획서 텍스트 내보내기
 function exportProposalText(company) {
   const proposal = generateProposal(company);
