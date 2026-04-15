@@ -180,7 +180,7 @@ body {
 .btn-ghost:hover { background: var(--bg); color: var(--text); }
 
 /* ── Page Content ── */
-.page { padding: 32px; display: none; }
+.page { display: none; }
 .page.active { display: block; }
 
 .page-header { margin-bottom: 24px; }
@@ -744,6 +744,100 @@ body {
   display: flex;
   gap: 8px;
   align-items: center;
+}
+
+/* ── Submission Tracking ── */
+.submit-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 32px;
+  background: var(--accent-light);
+  border-bottom: 1px solid #ffd6b3;
+}
+.submit-bar.submitted {
+  background: #e3fff4;
+  border-color: #a3e6c8;
+}
+.submit-bar-label {
+  font-size: 13px;
+  color: var(--text-muted);
+  flex: 1;
+}
+.submit-bar.submitted .submit-bar-label {
+  color: var(--success);
+  font-weight: 600;
+}
+.btn-submit {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 8px 20px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn-submit:hover { background: #e05a00; }
+.btn-submit:disabled {
+  background: var(--success);
+  cursor: default;
+  opacity: 0.8;
+}
+
+/* ── Notes ── */
+.proposal-notes {
+  max-width: 900px;
+  margin: 0 auto 32px;
+  padding: 0 32px;
+}
+.notes-card {
+  background: white;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  padding: 20px 24px;
+}
+.notes-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.notes-textarea {
+  width: 100%;
+  min-height: 80px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--text);
+  resize: vertical;
+  line-height: 1.6;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.notes-textarea:focus { border-color: var(--primary); }
+.notes-saved {
+  font-size: 11px;
+  color: var(--success);
+  margin-top: 6px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.notes-saved.show { opacity: 1; }
+
+/* ── History Status ── */
+.tag-submitted { background: #e3fff4; color: var(--success); }
+.tag-pending { background: var(--accent-light); color: var(--accent); }
+.history-note {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-top: 4px;
 }
 
 /* ── Print Styles ── */
