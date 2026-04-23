@@ -746,6 +746,133 @@ body {
   align-items: center;
 }
 
+/* ── Submit Button ── */
+.btn-submit {
+  background: var(--success);
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-submit:hover { background: #006644; }
+
+.btn-cancel-submit {
+  background: transparent;
+  color: rgba(255,255,255,0.7);
+  border: 1px solid rgba(255,255,255,0.3);
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-cancel-submit:hover { border-color: rgba(255,255,255,0.7); color: white; }
+
+.submit-done-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0, 135, 90, 0.2);
+  border: 1px solid rgba(0, 135, 90, 0.5);
+  color: #4dff9e;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.submit-done-badge-toolbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #e3fff4;
+  border: 1px solid #00875a44;
+  color: var(--success);
+  padding: 7px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ── Toast Notification ── */
+.toast-container {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  background: #172b4d;
+  color: white;
+  padding: 14px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 240px;
+  max-width: 380px;
+  animation: toastIn 0.25s ease;
+  pointer-events: auto;
+}
+.toast.toast-success { border-left: 4px solid var(--success); }
+.toast.toast-info { border-left: 4px solid var(--primary); }
+.toast.toast-fade-out { animation: toastOut 0.3s ease forwards; }
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes toastOut {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(12px); }
+}
+
+/* ── Progress Bar (연간 제출) ── */
+.annual-progress {
+  background: white;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  padding: 20px 24px;
+  margin-bottom: 24px;
+}
+.annual-progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.annual-progress-title { font-size: 14px; font-weight: 700; }
+.annual-progress-count { font-size: 13px; color: var(--text-muted); }
+.annual-progress-bar-wrap {
+  background: var(--bg);
+  border-radius: 6px;
+  height: 10px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.annual-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--success), #00c47a);
+  border-radius: 6px;
+  transition: width 0.6s ease;
+}
+.annual-progress-sub { font-size: 11px; color: var(--text-muted); }
+
 /* ── Print Styles ── */
 @media print {
   .sidebar, .topbar, .proposal-toolbar, .today-card-actions, .topbar-actions { display: none !important; }
