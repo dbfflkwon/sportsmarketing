@@ -76,19 +76,30 @@
             <div class="stat-sub">등록된 기업 수</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">올해 제출 예정</div>
-            <div class="stat-value" id="stat-year">365</div>
-            <div class="stat-sub">기획서 (매일 1건)</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">이번 달 제출</div>
+            <div class="stat-label">이번 달 제출 완료</div>
             <div class="stat-value" id="stat-month">0</div>
-            <div class="stat-sub">이번 달 기준</div>
+            <div class="stat-sub" id="stat-month-sub">이번 달 기준</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">오늘 순번</div>
-            <div class="stat-value" id="stat-today-order">-</div>
+            <div class="stat-label">누적 제출 완료</div>
+            <div class="stat-value" id="stat-total-submit">0</div>
+            <div class="stat-sub">전체 제출 건수</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">오늘 기업</div>
+            <div class="stat-value" id="stat-today-order" style="font-size:18px">-</div>
             <div class="stat-sub" id="stat-today-company">기업명</div>
+          </div>
+        </div>
+
+        <!-- Monthly Progress -->
+        <div id="monthly-progress-card" style="background:white;border-radius:10px;border:1px solid var(--border);padding:20px 24px;margin-bottom:24px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <div style="font-size:14px;font-weight:700;">이번 달 제출 진행률</div>
+            <div id="progress-label" style="font-size:13px;color:var(--text-muted);"></div>
+          </div>
+          <div style="background:var(--border);border-radius:6px;height:10px;overflow:hidden;">
+            <div id="progress-bar" style="height:100%;background:linear-gradient(90deg,var(--primary),#4d88ff);border-radius:6px;transition:width 0.4s;width:0%"></div>
           </div>
         </div>
 
@@ -119,7 +130,9 @@
             <button class="btn-white" onclick="showPage('proposal')">📄 기획서 보기</button>
             <button class="btn-outline-white" onclick="printProposal()">🖨️ 인쇄 / PDF</button>
             <button class="btn-outline-white" onclick="downloadProposalText()">💾 텍스트 저장</button>
+            <button id="submit-btn-dashboard" class="btn-submit-done" onclick="toggleTodaySubmit()">✅ 제출 완료 표시</button>
           </div>
+          <div id="submit-status-dashboard" style="margin-top:12px;font-size:13px;opacity:0.85;display:none;"></div>
         </div>
 
         <!-- Weekly Schedule Preview -->
@@ -151,16 +164,42 @@
       <div class="proposal-toolbar">
         <div class="proposal-toolbar-info">
           <strong id="proposal-company-label">기획서</strong> 를 보고 있습니다
+          <span id="proposal-submit-badge" style="display:none;margin-left:10px;background:#e3fff4;color:var(--success);font-size:11px;font-weight:700;padding:3px 9px;border-radius:12px;">✅ 제출 완료</span>
         </div>
-        <div style="display:flex;gap:8px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-ghost" onclick="showPage('dashboard')">← 대시보드</button>
-          <button class="btn btn-outline" onclick="printProposal()">🖨️ 인쇄 / PDF 저장</button>
-          <button class="btn btn-primary" onclick="downloadProposalText()">💾 텍스트 내보내기</button>
+          <button class="btn btn-ghost" onclick="showEmailDraft()">✉️ 이메일 초안</button>
+          <button class="btn btn-outline" onclick="printProposal()">🖨️ 인쇄 / PDF</button>
+          <button class="btn btn-primary" onclick="downloadProposalText()">💾 텍스트 저장</button>
+          <button id="submit-btn-proposal" class="btn btn-submit" onclick="toggleProposalSubmit()">✅ 제출 완료</button>
         </div>
       </div>
       <div class="proposal-wrapper">
         <div id="proposal-content">
           <!-- Proposal generated here -->
+        </div>
+        <!-- 메모 섹션 -->
+        <div class="note-section">
+          <div class="note-header">
+            <span>📝 내부 메모 (저장됨)</span>
+            <button class="btn btn-ghost" style="padding:4px 12px;font-size:12px;" onclick="saveNoteUI()">저장</button>
+          </div>
+          <textarea id="company-note" class="note-textarea" placeholder="이 기업에 대한 내부 메모를 입력하세요 (담당자 연락처, 특이사항, 맞춤 전략 등)..."></textarea>
+        </div>
+      </div>
+
+      <!-- 이메일 초안 모달 -->
+      <div id="email-modal" class="modal-overlay" style="display:none;" onclick="closeEmailModal(event)">
+        <div class="modal-box">
+          <div class="modal-header">
+            <span>✉️ 이메일 초안</span>
+            <button onclick="closeEmailModal()" style="background:none;border:none;font-size:18px;cursor:pointer;color:var(--text-muted);">×</button>
+          </div>
+          <textarea id="email-draft-content" class="modal-textarea" readonly></textarea>
+          <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end;">
+            <button class="btn btn-ghost" onclick="closeEmailModal()">닫기</button>
+            <button class="btn btn-primary" onclick="copyEmailDraft()">📋 클립보드 복사</button>
+          </div>
         </div>
       </div>
     </div>
@@ -214,6 +253,14 @@
         <div class="page-header">
           <h1>제출 이력</h1>
           <p>지난 30일간 기획서 제출 기록</p>
+        </div>
+        <div style="display:flex;gap:12px;margin-bottom:20px;align-items:center;">
+          <div style="font-size:13px;color:var(--text-muted);">
+            지난 30일 중 <span id="history-submit-count" style="font-weight:700;color:var(--success);">0</span>건 제출 완료
+          </div>
+          <div style="background:var(--border);border-radius:4px;height:6px;flex:1;overflow:hidden;">
+            <div id="history-progress" style="height:100%;background:var(--success);border-radius:4px;width:0%;transition:width 0.4s;"></div>
+          </div>
         </div>
         <div class="history-list" id="history-list">
           <!-- History generated here -->
@@ -281,11 +328,21 @@
     document.getElementById('sb-company-industry').textContent = currentCompany.industry;
 
     // Stats
-    const dayOfYear = getDayOfYear(today);
+    const monthlyDone = getMonthlySubmitCount(today.getFullYear(), today.getMonth());
+    const allSubmissions = Object.keys(getSubmissions()).length;
+    const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
     const dayOfMonth = today.getDate();
-    document.getElementById('stat-today-order').textContent = (currentCompany.id);
-    document.getElementById('stat-today-company').textContent = currentCompany.name;
-    document.getElementById('stat-month').textContent = dayOfMonth;
+
+    document.getElementById('stat-today-order').textContent = currentCompany.name;
+    document.getElementById('stat-today-company').textContent = `${currentCompany.industry} · ${currentCompany.category}`;
+    document.getElementById('stat-month').textContent = monthlyDone;
+    document.getElementById('stat-month-sub').textContent = `/ ${dayOfMonth}일 (이번 달)`;
+    document.getElementById('stat-total-submit').textContent = allSubmissions;
+
+    // Monthly progress bar
+    const pct = Math.round((monthlyDone / daysInMonth) * 100);
+    document.getElementById('progress-bar').style.width = pct + '%';
+    document.getElementById('progress-label').textContent = `${monthlyDone} / ${daysInMonth}일 완료 (${pct}%)`;
 
     // Today banner
     document.getElementById('today-company-name').textContent = currentCompany.name + ' 기획서';
@@ -296,8 +353,66 @@
     document.getElementById('today-info-sports').textContent = currentCompany.sports.slice(0, 2).join(', ');
     document.getElementById('today-info-contact').textContent = currentCompany.contact;
 
+    // Today submit button state
+    updateSubmitButtonState();
+
     // Weekly schedule
     renderWeeklySchedule();
+  }
+
+  // ── 제출 완료 토글 ──
+  function toggleTodaySubmit() {
+    const dateKey = getDateKey(new Date());
+    if (isSubmitted(dateKey)) {
+      unmarkSubmitted(dateKey);
+    } else {
+      markSubmitted(dateKey, currentCompany.id);
+    }
+    updateSubmitButtonState();
+    init(); // refresh stats
+  }
+
+  function toggleProposalSubmit() {
+    const dateKey = getDateKey(new Date());
+    if (isSubmitted(dateKey)) {
+      unmarkSubmitted(dateKey);
+    } else {
+      markSubmitted(dateKey, currentCompany.id);
+    }
+    updateSubmitButtonState();
+    init();
+  }
+
+  function updateSubmitButtonState() {
+    const dateKey = getDateKey(new Date());
+    const submitted = isSubmitted(dateKey);
+
+    // Dashboard button
+    const dbBtn = document.getElementById('submit-btn-dashboard');
+    const dbStatus = document.getElementById('submit-status-dashboard');
+    if (dbBtn) {
+      if (submitted) {
+        dbBtn.textContent = '↩ 제출 취소';
+        dbBtn.classList.add('submitted');
+        dbStatus.style.display = 'block';
+        const sub = getSubmissions()[dateKey];
+        const t = sub ? new Date(sub.submittedAt).toLocaleString('ko-KR') : '';
+        dbStatus.textContent = `✅ ${t} 제출 완료 처리됨`;
+      } else {
+        dbBtn.textContent = '✅ 제출 완료 표시';
+        dbBtn.classList.remove('submitted');
+        dbStatus.style.display = 'none';
+      }
+    }
+
+    // Proposal page button & badge
+    const propBtn = document.getElementById('submit-btn-proposal');
+    const badge = document.getElementById('proposal-submit-badge');
+    if (propBtn) {
+      propBtn.textContent = submitted ? '↩ 제출 취소' : '✅ 제출 완료';
+      propBtn.classList.toggle('submitted', submitted);
+    }
+    if (badge) badge.style.display = submitted ? 'inline-block' : 'none';
   }
 
   function getDayOfYear(date) {
@@ -339,6 +454,40 @@
     document.getElementById('proposal-company-label').textContent =
       `${currentCompany.name} 스포츠 마케팅 기획서`;
     document.getElementById('proposal-content').innerHTML = renderProposal(proposal);
+    // 메모 로드
+    document.getElementById('company-note').value = getNote(currentCompany.id);
+    updateSubmitButtonState();
+  }
+
+  // ── 메모 저장 ──
+  function saveNoteUI() {
+    const note = document.getElementById('company-note').value;
+    saveNote(currentCompany.id, note);
+    const btn = document.querySelector('.note-header .btn');
+    btn.textContent = '저장됨 ✓';
+    setTimeout(() => { btn.textContent = '저장'; }, 1500);
+  }
+
+  // ── 이메일 초안 ──
+  function showEmailDraft() {
+    const draft = generateEmailDraft(currentCompany);
+    document.getElementById('email-draft-content').value = draft;
+    document.getElementById('email-modal').style.display = 'flex';
+  }
+
+  function closeEmailModal(e) {
+    if (!e || e.target === document.getElementById('email-modal')) {
+      document.getElementById('email-modal').style.display = 'none';
+    }
+  }
+
+  function copyEmailDraft() {
+    const content = document.getElementById('email-draft-content').value;
+    navigator.clipboard.writeText(content).then(() => {
+      const btn = document.querySelector('#email-modal .btn-primary');
+      btn.textContent = '✓ 복사 완료!';
+      setTimeout(() => { btn.textContent = '📋 클립보드 복사'; }, 1500);
+    });
   }
 
   // ── Companies Page ──
@@ -404,30 +553,56 @@
   function renderHistory() {
     const today = new Date();
     let html = '';
+    let submitCount = 0;
 
-    // Generate past 30 days history
     for (let i = 29; i >= 0; i--) {
       const date = new Date(today);
       date.setDate(today.getDate() - i);
       const company = getCompanyByDate(date);
-      const dateStr = date.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
+      const dateKey = getDateKey(date);
+      const submitted = isSubmitted(dateKey);
       const isToday = i === 0;
+      const dateStr = date.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
+      const weekday = ['일', '월', '화', '수', '목', '금', '토'][date.getDay()];
 
-      html += `<div class="history-item">
-        <div class="history-date">${dateStr}</div>
+      if (submitted) submitCount++;
+
+      let statusTag = '';
+      if (isToday) {
+        statusTag = submitted
+          ? '<span class="tag tag-green">✅ 오늘 완료</span>'
+          : '<span class="tag tag-orange">오늘</span>';
+      } else if (submitted) {
+        statusTag = '<span class="tag tag-green">✅ 완료</span>';
+      } else {
+        statusTag = '<span class="tag tag-gray">미완료</span>';
+      }
+
+      html += `<div class="history-item ${submitted ? 'history-done' : ''}">
+        <div class="history-date">${dateStr} (${weekday})</div>
         <div>
           <div class="history-company">${company.name}</div>
           <div class="history-industry">${company.industry} · ${company.budget_range}</div>
         </div>
         <div class="history-action">
-          <span class="tag ${isToday ? 'tag-orange' : 'tag-green'}">${isToday ? '오늘' : '제출 완료'}</span>
+          ${statusTag}
           <button class="btn btn-ghost" style="padding:4px 12px;font-size:11px;"
-            onclick="viewCompanyProposal(${company.id})">보기</button>
+            onclick="viewCompanyProposal(${company.id})">기획서</button>
+          ${!isToday && !submitted ? `<button class="btn" style="padding:4px 12px;font-size:11px;background:#e3fff4;color:var(--success);border:1px solid #b7f0d6;" onclick="markPastSubmit('${dateKey}',${company.id})">완료 표시</button>` : ''}
         </div>
       </div>`;
     }
 
     document.getElementById('history-list').innerHTML = html;
+    document.getElementById('history-submit-count').textContent = submitCount;
+    const pct = Math.round((submitCount / 30) * 100);
+    document.getElementById('history-progress').style.width = pct + '%';
+  }
+
+  function markPastSubmit(dateKey, companyId) {
+    markSubmitted(dateKey, companyId);
+    renderHistory();
+    init();
   }
 
   // ── Print / Export ──

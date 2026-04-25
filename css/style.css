@@ -746,6 +746,113 @@ body {
   align-items: center;
 }
 
+/* ── Submit Button ── */
+.btn-submit-done {
+  background: rgba(255,255,255,0.15);
+  color: white;
+  border: 1.5px solid rgba(255,255,255,0.4);
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-submit-done:hover { border-color: white; background: rgba(255,255,255,0.25); }
+.btn-submit-done.submitted {
+  background: rgba(0,135,90,0.3);
+  border-color: #00875a;
+  color: #b7f0d6;
+}
+
+.btn-submit {
+  background: var(--success);
+  color: white;
+  border: none;
+}
+.btn-submit:hover { background: #006644; }
+.btn-submit.submitted { background: #e3fff4; color: var(--success); border: 1px solid #b7f0d6; }
+
+/* ── Note Section ── */
+.note-section {
+  background: white;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  margin-top: 24px;
+  overflow: hidden;
+}
+.note-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.note-textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 16px 20px;
+  font-size: 13px;
+  font-family: inherit;
+  border: none;
+  resize: vertical;
+  color: var(--text);
+  line-height: 1.7;
+  outline: none;
+}
+.note-textarea:focus { background: #fafbfc; }
+
+/* ── Email Modal ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.modal-box {
+  background: white;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 640px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+  padding: 24px;
+}
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+.modal-textarea {
+  width: 100%;
+  height: 320px;
+  font-size: 13px;
+  font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  line-height: 1.7;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  resize: none;
+  color: var(--text);
+  background: var(--bg);
+  outline: none;
+}
+
+/* ── History done ── */
+.history-item.history-done {
+  border-left: 3px solid var(--success);
+  background: #fafffe;
+}
+
 /* ── Print Styles ── */
 @media print {
   .sidebar, .topbar, .proposal-toolbar, .today-card-actions, .topbar-actions { display: none !important; }

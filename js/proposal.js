@@ -2,6 +2,71 @@
  * 스포츠 마케팅 기획서 생성 엔진
  */
 
+// ── 제출 추적 (localStorage) ──
+const STORAGE_KEY = 'sportsmarketing_submissions';
+
+function getSubmissions() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+  } catch {
+    return {};
+  }
+}
+
+function saveSubmissions(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function isSubmitted(dateStr) {
+  return !!getSubmissions()[dateStr];
+}
+
+function markSubmitted(dateStr, companyId, note = '') {
+  const data = getSubmissions();
+  data[dateStr] = { companyId, note, submittedAt: new Date().toISOString() };
+  saveSubmissions(data);
+}
+
+function unmarkSubmitted(dateStr) {
+  const data = getSubmissions();
+  delete data[dateStr];
+  saveSubmissions(data);
+}
+
+function getDateKey(date) {
+  return date.toISOString().slice(0, 10);
+}
+
+// 이번 달 제출 건수
+function getMonthlySubmitCount(year, month) {
+  const data = getSubmissions();
+  return Object.keys(data).filter(k => {
+    const d = new Date(k);
+    return d.getFullYear() === year && d.getMonth() === month;
+  }).length;
+}
+
+// ── 메모 (localStorage) ──
+const NOTES_KEY = 'sportsmarketing_notes';
+
+function getNotes() {
+  try {
+    return JSON.parse(localStorage.getItem(NOTES_KEY) || '{}');
+  } catch {
+    return {};
+  }
+}
+
+function saveNote(companyId, note) {
+  const notes = getNotes();
+  notes[companyId] = note;
+  localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+}
+
+function getNote(companyId) {
+  return getNotes()[companyId] || '';
+}
+
 // 기획서 섹션 템플릿
 const PROPOSAL_SECTIONS = {
   executiveSummary: (company) => ({
@@ -338,6 +403,34 @@ function markdownToHtml(text) {
   return text
     .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
     .replace(/\n/g, '<br>');
+}
+
+// 이메일 초안 생성
+function generateEmailDraft(company) {
+  const today = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
+  return `수신: ${company.contact} 담당자님
+제목: [스포츠 마케팅 파트너십 제안] ${company.name} 귀중
+
+안녕하세요,
+
+저희 스포츠마케팅 에이전시입니다.
+
+${company.name}의 ${company.industry} 분야 브랜드 경쟁력 강화를 위한 스포츠 마케팅 파트너십을 제안드리고자 연락드립니다.
+
+첨부 기획서에는 다음 내용이 포함되어 있습니다:
+• 핵심 전략: ${company.proposal_angle}
+• 예산 규모: ${company.budget_range}
+• 핵심 스포츠: ${company.sports.join(', ')}
+
+${company.name}의 ${company.key_message} 목표에 부합하는 맞춤형 마케팅 솔루션을 준비하였습니다.
+
+검토 후 미팅 일정을 조율할 수 있으면 감사하겠습니다.
+
+감사합니다.
+스포츠마케팅 에이전시 드림
+
+---
+첨부: ${company.name} 스포츠 마케팅 기획서 (${today})`;
 }
 
 // 기획서 PDF 인쇄
