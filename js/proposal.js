@@ -340,6 +340,56 @@ function markdownToHtml(text) {
     .replace(/\n/g, '<br>');
 }
 
+// ── 제출 추적 (localStorage) ──
+const STORAGE_KEY = 'sports_proposal_submissions';
+
+function getSubmissions() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+  } catch {
+    return {};
+  }
+}
+
+function submissionKey(companyId, date) {
+  const d = date instanceof Date ? date : new Date(date);
+  return `${companyId}_${d.toISOString().slice(0, 10)}`;
+}
+
+function isSubmitted(companyId, date) {
+  return !!getSubmissions()[submissionKey(companyId, date)];
+}
+
+function getSubmission(companyId, date) {
+  return getSubmissions()[submissionKey(companyId, date)] || null;
+}
+
+function markAsSubmitted(companyId, date, memo = '') {
+  const submissions = getSubmissions();
+  const key = submissionKey(companyId, date);
+  submissions[key] = {
+    companyId,
+    date: (date instanceof Date ? date : new Date(date)).toISOString().slice(0, 10),
+    submittedAt: new Date().toISOString(),
+    memo
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(submissions));
+}
+
+function cancelSubmission(companyId, date) {
+  const submissions = getSubmissions();
+  const key = submissionKey(companyId, date);
+  delete submissions[key];
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(submissions));
+}
+
+function countSubmittedThisMonth() {
+  const now = new Date();
+  const prefix = now.toISOString().slice(0, 7); // "YYYY-MM"
+  const submissions = getSubmissions();
+  return Object.values(submissions).filter(s => s.date.startsWith(prefix)).length;
+}
+
 // 기획서 PDF 인쇄
 function printProposal() {
   window.print();

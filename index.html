@@ -81,9 +81,9 @@
             <div class="stat-sub">기획서 (매일 1건)</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">이번 달 제출</div>
+            <div class="stat-label">이번 달 제출 완료</div>
             <div class="stat-value" id="stat-month">0</div>
-            <div class="stat-sub">이번 달 기준</div>
+            <div class="stat-sub">실제 제출 처리 건수</div>
           </div>
           <div class="stat-card">
             <div class="stat-label">오늘 순번</div>
@@ -158,6 +158,25 @@
           <button class="btn btn-primary" onclick="downloadProposalText()">💾 텍스트 내보내기</button>
         </div>
       </div>
+
+      <!-- 제출 상태 배너 -->
+      <div id="submission-banner" style="display:none; padding: 12px 32px; background:#e3fff4; border-bottom:1px solid #b3efd8;">
+        <div style="max-width:900px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:16px;">
+          <div>
+            <span style="color:#00875a; font-weight:700; font-size:14px;">✓ 제출 완료</span>
+            <span id="submission-info" style="color:#5e6c84; font-size:13px; margin-left:12px;"></span>
+          </div>
+          <button class="btn btn-ghost" style="font-size:12px; padding:4px 12px;" onclick="handleCancelSubmission()">제출 취소</button>
+        </div>
+      </div>
+      <div id="submit-action-bar" style="display:none; padding: 12px 32px; background:#fff3e8; border-bottom:1px solid #ffd4a3;">
+        <div style="max-width:900px; margin:0 auto; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <span style="color:#ff6b00; font-weight:700; font-size:14px;">📤 오늘 기획서를 제출하셨나요?</span>
+          <input id="submit-memo" type="text" placeholder="메모 (선택사항, 예: 이메일 발송 완료)" style="flex:1; min-width:200px; padding:6px 12px; border:1.5px solid #ffd4a3; border-radius:6px; font-size:13px; outline:none;" />
+          <button class="btn btn-accent" onclick="handleMarkSubmitted()">✓ 제출 완료 처리</button>
+        </div>
+      </div>
+
       <div class="proposal-wrapper">
         <div id="proposal-content">
           <!-- Proposal generated here -->
@@ -267,6 +286,11 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  // ── Dashboard Stats ──
+  function updateDashboardStats() {
+    document.getElementById('stat-month').textContent = countSubmittedThisMonth();
+  }
+
   // ── Initialize ──
   function init() {
     const today = new Date();
@@ -281,11 +305,9 @@
     document.getElementById('sb-company-industry').textContent = currentCompany.industry;
 
     // Stats
-    const dayOfYear = getDayOfYear(today);
-    const dayOfMonth = today.getDate();
-    document.getElementById('stat-today-order').textContent = (currentCompany.id);
+    document.getElementById('stat-today-order').textContent = currentCompany.id;
     document.getElementById('stat-today-company').textContent = currentCompany.name;
-    document.getElementById('stat-month').textContent = dayOfMonth;
+    updateDashboardStats();
 
     // Today banner
     document.getElementById('today-company-name').textContent = currentCompany.name + ' 기획서';
@@ -339,6 +361,46 @@
     document.getElementById('proposal-company-label').textContent =
       `${currentCompany.name} 스포츠 마케팅 기획서`;
     document.getElementById('proposal-content').innerHTML = renderProposal(proposal);
+    updateSubmissionBanner();
+  }
+
+  function updateSubmissionBanner() {
+    const today = new Date();
+    const isToday = currentCompany === getTodayCompany() ||
+      currentCompany.id === getTodayCompany().id;
+    const submission = getSubmission(currentCompany.id, today);
+    const bannerEl = document.getElementById('submission-banner');
+    const actionEl = document.getElementById('submit-action-bar');
+
+    if (submission) {
+      const submittedAt = new Date(submission.submittedAt);
+      const timeStr = submittedAt.toLocaleString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      document.getElementById('submission-info').textContent =
+        `${timeStr} 처리${submission.memo ? ' · ' + submission.memo : ''}`;
+      bannerEl.style.display = 'block';
+      actionEl.style.display = 'none';
+    } else if (isToday) {
+      bannerEl.style.display = 'none';
+      actionEl.style.display = 'block';
+    } else {
+      bannerEl.style.display = 'none';
+      actionEl.style.display = 'none';
+    }
+  }
+
+  function handleMarkSubmitted() {
+    const memo = document.getElementById('submit-memo').value.trim();
+    markAsSubmitted(currentCompany.id, new Date(), memo);
+    updateSubmissionBanner();
+    updateDashboardStats();
+    if (currentPage === 'history') renderHistory();
+  }
+
+  function handleCancelSubmission() {
+    cancelSubmission(currentCompany.id, new Date());
+    updateSubmissionBanner();
+    updateDashboardStats();
+    if (currentPage === 'history') renderHistory();
   }
 
   // ── Companies Page ──
@@ -403,24 +465,39 @@
   // ── History ──
   function renderHistory() {
     const today = new Date();
+    today.setHours(0, 0, 0, 0);
     let html = '';
 
-    // Generate past 30 days history
     for (let i = 29; i >= 0; i--) {
       const date = new Date(today);
       date.setDate(today.getDate() - i);
       const company = getCompanyByDate(date);
       const dateStr = date.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
       const isToday = i === 0;
+      const submitted = isSubmitted(company.id, date);
+      const sub = getSubmission(company.id, date);
+
+      let statusTag, memoHtml = '';
+      if (isToday) {
+        statusTag = `<span class="tag tag-orange">오늘</span>`;
+      } else if (submitted) {
+        statusTag = `<span class="tag tag-green">제출 완료</span>`;
+        if (sub && sub.memo) {
+          memoHtml = `<div style="font-size:11px;color:#5e6c84;margin-top:3px;">💬 ${sub.memo}</div>`;
+        }
+      } else {
+        statusTag = `<span class="tag tag-gray">미제출</span>`;
+      }
 
       html += `<div class="history-item">
         <div class="history-date">${dateStr}</div>
         <div>
           <div class="history-company">${company.name}</div>
           <div class="history-industry">${company.industry} · ${company.budget_range}</div>
+          ${memoHtml}
         </div>
         <div class="history-action">
-          <span class="tag ${isToday ? 'tag-orange' : 'tag-green'}">${isToday ? '오늘' : '제출 완료'}</span>
+          ${statusTag}
           <button class="btn btn-ghost" style="padding:4px 12px;font-size:11px;"
             onclick="viewCompanyProposal(${company.id})">보기</button>
         </div>
