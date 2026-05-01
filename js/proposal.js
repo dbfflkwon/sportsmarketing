@@ -6,12 +6,15 @@
 const PROPOSAL_SECTIONS = {
   executiveSummary: (company) => ({
     title: "요약 (Executive Summary)",
-    content: `본 기획서는 **${company.name}**의 ${company.industry} 산업 내 브랜드 경쟁력 강화를 위한 스포츠 마케팅 파트너십 제안입니다.
+    content: `본 기획서는 **${company.name}**(${company.industry})의 브랜드 경쟁력 강화를 위한 스포츠 마케팅 파트너십 제안입니다.
 
-핵심 전략: ${company.proposal_angle}
+**핵심 전략:** ${company.proposal_angle}
 
-예상 투자 규모: ${company.budget_range}
-기대 효과: 브랜드 인지도 향상, ${company.category === '대기업' ? 'MZ세대 타겟 강화' : '시장 점유율 확대'}, 소비자 참여 증대`
+**시장 규모:** ${company.market_size}
+**예상 투자 규모:** ${company.budget_range}
+**기대 효과:** 브랜드 인지도 향상, ${company.category === '대기업' ? 'MZ세대 타겟 강화' : '시장 점유율 확대'}, 소비자 참여 증대
+
+스포츠 마케팅은 단순 광고를 넘어 소비자의 감정과 브랜드를 연결하는 가장 효과적인 채널입니다. 귀사의 핵심 과제를 해결하면서 브랜드 자산을 동시에 강화할 수 있는 최적의 방안을 제시합니다.`
   }),
 
   situation: (company) => ({
@@ -19,15 +22,23 @@ const PROPOSAL_SECTIONS = {
     subsections: [
       {
         subtitle: "1.1 시장 현황",
-        content: `국내 스포츠 마케팅 시장은 연평균 12% 성장 중이며, 특히 ${company.sports[0]}·${company.sports[1]} 분야의 기업 스폰서십 경쟁이 심화되고 있습니다. 소비자들은 브랜드의 진정성 있는 스포츠 참여를 요구하고 있으며, 단순 로고 노출을 넘어 팬 경험 창출에 투자하는 기업이 높은 ROI를 기록하고 있습니다.`
+        content: `국내 스포츠 마케팅 시장은 연평균 12% 성장 중이며, **${company.sports[0]}·${company.sports[1]}** 분야의 기업 스폰서십 경쟁이 심화되고 있습니다. ${company.market_size}을 배경으로, 소비자들은 브랜드의 진정성 있는 스포츠 참여를 요구하고 있습니다.
+
+단순 로고 노출을 넘어 팬 경험을 창출하는 기업이 높은 ROI를 기록하고 있으며, 디지털 중계와 SNS 챌린지가 새로운 스포츠 마케팅의 핵심으로 부상하고 있습니다.`
       },
       {
         subtitle: "1.2 귀사 현황 및 과제",
         content: company.pain_points.map((p, i) => `**과제 ${i + 1}:** ${p}`).join('\n')
       },
       {
-        subtitle: "1.3 경쟁사 분석",
-        content: `${company.industry} 업계 내 스포츠 마케팅 투자 동향을 분석한 결과, 선도 기업들은 단일 종목 스폰서십에서 벗어나 다종목·디지털 통합 마케팅으로 전환 중입니다. 귀사가 선제적으로 차별화된 스포츠 마케팅을 실행할 최적의 시기입니다.`
+        subtitle: "1.3 목표 이벤트 및 기회",
+        content: `**핵심 타겟 이벤트:** ${company.target_event}
+
+이벤트 참여를 통해 귀사는 스포츠 소비자와의 접점을 최대화하고, 브랜드 메시지를 자연스럽게 전달할 수 있습니다.`
+      },
+      {
+        subtitle: "1.4 경쟁사 분석",
+        content: `${company.industry} 업계 내 스포츠 마케팅 투자 동향 분석 결과, 선도 기업들은 단일 종목 스폰서십에서 벗어나 **다종목·디지털 통합 마케팅**으로 전환 중입니다. 귀사가 선제적으로 차별화된 스포츠 마케팅을 실행할 최적의 시기입니다.`
       }
     ]
   }),
@@ -39,8 +50,9 @@ const PROPOSAL_SECTIONS = {
       { label: "브랜드 인지도", target: "캠페인 기간 내 브랜드 회상률 15% 향상" },
       { label: "소비자 참여", target: "SNS 챌린지 참여자 50만 명 달성" },
       { label: "미디어 노출", target: "총 노출 임프레션 3억 회 이상" },
-      { label: "신규 고객", target: `${company.category === '금융' ? '앱 신규 가입' : '신규 구매 전환'} 10% 증대` },
-      { label: "브랜드 호감도", target: "타겟 연령층(20~40대) 호감도 20% 향상" }
+      { label: "신규 고객", target: `${company.industry === '금융' || company.industry === '금융/보험' ? '앱 신규 가입' : '신규 구매 전환'} 10% 증대` },
+      { label: "브랜드 호감도", target: "타겟 연령층(20~40대) 호감도 20% 향상" },
+      { label: "미디어 가치", target: "투자 대비 광고 환산 가치(AEV) 3배 이상 달성" }
     ]
   }),
 
@@ -52,11 +64,15 @@ const PROPOSAL_SECTIONS = {
     subsections: [
       {
         subtitle: "3.1 타겟 오디언스",
-        content: `• **Primary:** 20~35세 스포츠 관심 MZ세대\n• **Secondary:** 35~50세 ${company.industry} 핵심 소비층\n• **관심 종목:** ${company.sports.join(', ')}`
+        content: `• **Primary:** 20~35세 스포츠 관심 MZ세대\n• **Secondary:** 35~50세 ${company.industry} 핵심 소비층\n• **Tertiary:** ${company.sports[0]} 팬덤 (경기 관람 빈도 월 1회 이상)\n• **관심 종목:** ${company.sports.join(', ')}`
       },
       {
         subtitle: "3.2 채널 전략",
-        content: `• **디지털:** 인스타그램, 유튜브, TikTok 숏폼 콘텐츠\n• **오프라인:** 경기장 브랜딩, 팬 존 운영\n• **미디어:** 스포츠 중계 협찬, 스포츠 전문 매체 광고\n• **PR:** 선수 앰배서더 스토리텔링, 보도자료 배포`
+        content: `• **디지털 퍼스트:** 인스타그램, 유튜브, TikTok 숏폼 콘텐츠 중심\n• **오프라인 접점:** 경기장 브랜딩, 팬 존 운영, 현장 체험 이벤트\n• **미디어 연계:** 스포츠 중계 협찬, 스포츠 전문 매체 광고\n• **PR 스토리텔링:** 선수 앰배서더 휴먼 스토리, 언론 보도자료 배포\n• **커머스 연동:** 스포츠 이벤트 연계 한정판 프로모션`
+      },
+      {
+        subtitle: "3.3 핵심 차별화 포인트",
+        content: `• **진정성:** 단순 스폰서를 넘어 스포츠 문화 동반자 포지셔닝\n• **디지털 통합:** 오프라인 경험 → 온라인 확산 → 구매 전환 루프 구축\n• **데이터 기반:** 이벤트별 KPI 측정 및 실시간 캠페인 최적화`
       }
     ]
   }),
@@ -67,29 +83,29 @@ const PROPOSAL_SECTIONS = {
       {
         name: `프로그램 A: ${company.sports[0]} 공식 파트너십`,
         period: "연간",
-        description: `국내 주요 ${company.sports[0]} 리그/대회 공식 스폰서로서 경기장 내 브랜드 노출, VIP 호스피탈리티, 디지털 콘텐츠 제작 권한 확보`,
-        kpi: "경기당 평균 노출 500만 임프레션",
+        description: `국내 주요 ${company.sports[0]} 리그/대회 공식 스폰서로서 경기장 내 브랜드 노출(LED 보드·현수막·중계 CG), VIP 호스피탈리티, 디지털 콘텐츠 제작 권한 확보. ${company.target_event.split(',')[0]} 활용.`,
+        kpi: "경기당 평균 노출 500만 임프레션, 브랜드 선호도 +12%",
         budget_ratio: "40%"
       },
       {
-        name: "프로그램 B: SNS 스포츠 챌린지",
+        name: `프로그램 B: SNS 스포츠 챌린지 캠페인`,
         period: "분기별 시즌",
-        description: `#${company.name.replace(/\s/g, '')}챌린지 해시태그 캠페인. 스포츠 선수·인플루언서 연계 UGC 콘텐츠 생산 유도. 참여자 경품 이벤트 연동`,
-        kpi: "참여 게시물 10만 건, 리치 1억",
+        description: `#${company.name.replace(/\s/g,'').replace(/\(.*\)/,'')}챌린지 해시태그 캠페인. 스포츠 선수·인플루언서 연계 UGC 콘텐츠 생산 유도. 참여자 경품 이벤트(경기 티켓·브랜드 굿즈) 연동. TikTok·릴스·숏폼 최적화 포맷.`,
+        kpi: "참여 게시물 10만 건, 리치 1억, 구매 전환율 +8%",
         budget_ratio: "25%"
       },
       {
-        name: "프로그램 C: 아마추어 스포츠 지원",
+        name: `프로그램 C: ${company.sports[1]} 아마추어 스포츠 지원`,
         period: "연간",
-        description: `${company.sports[1]} 아마추어 대회 개최 지원 및 저변 확대. 청소년·일반인 참가 대회 운영으로 커뮤니티 브랜딩 강화`,
-        kpi: "대회 참가자 5,000명, 지역 미디어 노출 200건",
+        description: `${company.sports[1]} 아마추어 대회 개최 지원 및 저변 확대. 청소년·일반인 참가 대회 운영으로 커뮤니티 브랜딩 강화. 참가자 전원 브랜드 굿즈 제공. 지역 미디어 홍보 연계.`,
+        kpi: "대회 참가자 5,000명, 지역 미디어 노출 200건, 참가자 브랜드 만족도 85%",
         budget_ratio: "20%"
       },
       {
-        name: "프로그램 D: 디지털 스포츠 콘텐츠",
+        name: "프로그램 D: 오리지널 스포츠 콘텐츠",
         period: "월별",
-        description: "선수 밀착 다큐, 훈련 비하인드, 팬 Q&A 등 오리지널 콘텐츠 시리즈 제작. 유튜브·OTT 배포",
-        kpi: "월평균 조회수 300만, 구독자 증가 10만",
+        description: "선수 밀착 다큐, 훈련 비하인드, 팬 Q&A 등 오리지널 콘텐츠 시리즈 제작. 유튜브·OTT·SNS 멀티 배포. 브랜드 메시지를 자연스럽게 녹인 콘텐츠 마케팅.",
+        kpi: "월평균 조회수 300만, 구독자 증가 10만, 완시율 60% 이상",
         budget_ratio: "15%"
       }
     ]
@@ -98,10 +114,10 @@ const PROPOSAL_SECTIONS = {
   timeline: () => ({
     title: "5. 추진 일정",
     phases: [
-      { phase: "Phase 1", period: "1~2개월", tasks: ["계약 및 협약 체결", "크리에이티브 개발", "앰배서더 선정"] },
-      { phase: "Phase 2", period: "3~5개월", tasks: ["파트너십 공식 론칭", "SNS 챌린지 시작", "1차 오프라인 이벤트"] },
-      { phase: "Phase 3", period: "6~9개월", tasks: ["아마추어 대회 개최", "콘텐츠 시리즈 배포", "중간 성과 분석"] },
-      { phase: "Phase 4", period: "10~12개월", tasks: ["연말 캠페인 클라이맥스", "시즌 마무리 이벤트", "연간 성과 보고"] }
+      { phase: "Phase 1", period: "1~2개월", tasks: ["계약 및 협약 체결", "크리에이티브 개발", "앰배서더 선정", "사전 PR 릴리즈"] },
+      { phase: "Phase 2", period: "3~5개월", tasks: ["파트너십 공식 론칭", "SNS 챌린지 오픈", "1차 오프라인 이벤트", "미디어 버즈 확산"] },
+      { phase: "Phase 3", period: "6~9개월", tasks: ["아마추어 대회 개최", "콘텐츠 시리즈 배포", "중간 성과 분석·최적화", "파트너 공동 프로모션"] },
+      { phase: "Phase 4", period: "10~12개월", tasks: ["연말 캠페인 클라이맥스", "시즌 마무리 이벤트", "연간 성과 보고", "차년도 계획 수립"] }
     ]
   }),
 
@@ -110,10 +126,10 @@ const PROPOSAL_SECTIONS = {
     total: company.budget_range,
     breakdown: [
       { item: "스폰서십 계약비", ratio: "40%", note: "리그/대회 공식 스폰서 비용" },
-      { item: "콘텐츠 제작비", ratio: "25%", note: "영상, 사진, 디자인 등" },
-      { item: "디지털 미디어비", ratio: "20%", note: "SNS 광고, 인플루언서 협찬" },
-      { item: "이벤트 운영비", ratio: "10%", note: "현장 이벤트, 프로모션" },
-      { item: "분석/보고비", ratio: "5%", note: "성과 측정 툴, 컨설팅" }
+      { item: "콘텐츠 제작비", ratio: "25%", note: "영상, 사진, 디자인, 오리지널 콘텐츠" },
+      { item: "디지털 미디어비", ratio: "20%", note: "SNS 광고, 인플루언서 협찬, 타겟 디지털 광고" },
+      { item: "이벤트 운영비", ratio: "10%", note: "현장 이벤트, 프로모션, 굿즈 제작" },
+      { item: "분석/보고비", ratio: "5%", note: "성과 측정 툴, 데이터 분석, 컨설팅" }
     ]
   }),
 
@@ -122,22 +138,22 @@ const PROPOSAL_SECTIONS = {
     effects: [
       {
         category: "브랜드 자산",
-        description: `${company.name} 브랜드와 스포츠 이미지 연계로 긍정적 브랜드 연상 강화`,
+        description: `${company.name} 브랜드와 ${company.sports[0]} 이미지 연계로 긍정적 브랜드 연상 강화. 소비자 자발적 브랜드 언급 증가.`,
         value: "브랜드 가치 추정 +5~10%"
       },
       {
         category: "미디어 가치",
-        description: "스폰서십 노출, SNS 바이럴, 보도 등 통합 미디어 가치",
-        value: `투자 대비 미디어 노출 가치 3~5배`
+        description: "스폰서십 노출, SNS 바이럴, 언론 보도 등 통합 미디어 가치 극대화. 광고 환산 가치(AEV) 측정.",
+        value: "투자 대비 미디어 노출 가치 3~5배"
       },
       {
         category: "소비자 연결",
-        description: "스포츠 팬덤과의 감성적 연결, 충성 고객 전환",
+        description: `스포츠 팬덤과의 감성적 연결로 충성 고객 전환. ${company.sports[0]} 팬 대상 브랜드 친밀도 급상승.`,
         value: "NPS(순추천지수) +8점 예상"
       },
       {
         category: "비즈니스 성과",
-        description: `캠페인 기간 ${company.industry} 주요 KPI 개선`,
+        description: `캠페인 기간 ${company.industry} 주요 KPI(매출·가입·전환) 개선. 스포츠 이벤트 연계 직접 판매 기회 창출.`,
         value: "매출/가입/전환 +10~15% 기여"
       }
     ]
@@ -145,12 +161,14 @@ const PROPOSAL_SECTIONS = {
 
   agency: () => ({
     title: "8. 대행사 소개 및 역량",
-    content: `저희 스포츠마케팅 에이전시는 국내 주요 스포츠 리그·구단·선수와의 긴밀한 네트워크를 보유하고 있으며, 브랜드-스포츠 연계 통합 마케팅 분야에서 10년 이상의 전문성을 갖추고 있습니다.`,
+    content: `저희 **스포츠마케팅 에이전시**는 국내 주요 스포츠 리그·구단·선수와의 긴밀한 네트워크를 보유하고 있으며, 브랜드-스포츠 연계 통합 마케팅 분야에서 **10년 이상의 전문성**을 갖추고 있습니다.
+
+기획부터 실행, 성과 측정까지 원스톱 서비스를 제공하며, 각 기업의 특성에 맞는 맞춤형 스포츠 마케팅 솔루션을 제시합니다.`,
     credentials: [
-      "프로야구, K리그, KBL 공식 마케팅 대행 경험",
+      "프로야구·K리그·KBL·LCK 공식 마케팅 대행 경험 보유",
       "국내 Fortune 500 기업 30개사 스포츠 마케팅 실행",
       "SNS 챌린지 캠페인 누적 UGC 생성 500만 건",
-      "스포츠 선수 앰배서더 계약 및 매니지먼트 역량"
+      "스포츠 선수 앰배서더 계약·매니지먼트 역량 보유"
     ]
   })
 };
@@ -233,12 +251,10 @@ function renderSection(section, idx) {
   let html = `<div class="proposal-section" id="section-${idx}">`;
   html += `<h2 class="section-title">${section.title}</h2>`;
 
-  // Executive Summary & simple content
   if (section.content) {
     html += `<div class="section-content">${markdownToHtml(section.content)}</div>`;
   }
 
-  // Subsections
   if (section.subsections) {
     section.subsections.forEach(sub => {
       html += `<div class="subsection">
@@ -248,7 +264,6 @@ function renderSection(section, idx) {
     });
   }
 
-  // Objectives (items)
   if (section.items) {
     html += `<div class="objective-grid">`;
     section.items.forEach(item => {
@@ -260,7 +275,6 @@ function renderSection(section, idx) {
     html += `</div>`;
   }
 
-  // Programs
   if (section.programs) {
     section.programs.forEach(prog => {
       html += `<div class="program-card">
@@ -275,7 +289,6 @@ function renderSection(section, idx) {
     });
   }
 
-  // Timeline phases
   if (section.phases) {
     html += `<div class="timeline">`;
     section.phases.forEach(phase => {
@@ -290,7 +303,6 @@ function renderSection(section, idx) {
     html += `</div>`;
   }
 
-  // Budget breakdown
   if (section.breakdown) {
     html += `<div class="budget-header">총 예산: <strong>${section.total}</strong></div>`;
     html += `<div class="budget-table">`;
@@ -307,7 +319,6 @@ function renderSection(section, idx) {
     html += `</div>`;
   }
 
-  // ROI effects
   if (section.effects) {
     html += `<div class="roi-grid">`;
     section.effects.forEach(effect => {
@@ -320,7 +331,6 @@ function renderSection(section, idx) {
     html += `</div>`;
   }
 
-  // Agency credentials
   if (section.credentials) {
     html += `<ul class="credentials-list">`;
     section.credentials.forEach(c => {
@@ -333,19 +343,16 @@ function renderSection(section, idx) {
   return html;
 }
 
-// 간단한 마크다운 → HTML 변환
 function markdownToHtml(text) {
   return text
     .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
     .replace(/\n/g, '<br>');
 }
 
-// 기획서 PDF 인쇄
 function printProposal() {
   window.print();
 }
 
-// 기획서 텍스트 내보내기
 function exportProposalText(company) {
   const proposal = generateProposal(company);
   let text = `${proposal.meta.title}\n`;
