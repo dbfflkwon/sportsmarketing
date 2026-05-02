@@ -2,16 +2,15 @@
  * 스포츠 마케팅 기획서 생성 엔진
  */
 
-// 기획서 섹션 템플릿
 const PROPOSAL_SECTIONS = {
   executiveSummary: (company) => ({
     title: "요약 (Executive Summary)",
     content: `본 기획서는 **${company.name}**의 ${company.industry} 산업 내 브랜드 경쟁력 강화를 위한 스포츠 마케팅 파트너십 제안입니다.
 
-핵심 전략: ${company.proposal_angle}
+**핵심 전략:** ${company.proposal_angle}
 
-예상 투자 규모: ${company.budget_range}
-기대 효과: 브랜드 인지도 향상, ${company.category === '대기업' ? 'MZ세대 타겟 강화' : '시장 점유율 확대'}, 소비자 참여 증대`
+**예상 투자 규모:** ${company.budget_range}
+**기대 효과:** 브랜드 인지도 향상, ${company.category === '대기업' ? 'MZ세대 타겟 강화' : '시장 점유율 확대'}, 소비자 참여 증대`
   }),
 
   situation: (company) => ({
@@ -19,7 +18,7 @@ const PROPOSAL_SECTIONS = {
     subsections: [
       {
         subtitle: "1.1 시장 현황",
-        content: `국내 스포츠 마케팅 시장은 연평균 12% 성장 중이며, 특히 ${company.sports[0]}·${company.sports[1]} 분야의 기업 스폰서십 경쟁이 심화되고 있습니다. 소비자들은 브랜드의 진정성 있는 스포츠 참여를 요구하고 있으며, 단순 로고 노출을 넘어 팬 경험 창출에 투자하는 기업이 높은 ROI를 기록하고 있습니다.`
+        content: `국내 스포츠 마케팅 시장은 연평균 12% 성장 중이며, 특히 ${company.sports[0]}·${company.sports[1]} 분야의 기업 스폰서십 경쟁이 심화되고 있습니다. 소비자들은 브랜드의 진정성 있는 스포츠 참여를 요구하며, 단순 로고 노출을 넘어 팬 경험 창출에 투자하는 기업이 높은 ROI를 기록하고 있습니다.`
       },
       {
         subtitle: "1.2 귀사 현황 및 과제",
@@ -39,7 +38,7 @@ const PROPOSAL_SECTIONS = {
       { label: "브랜드 인지도", target: "캠페인 기간 내 브랜드 회상률 15% 향상" },
       { label: "소비자 참여", target: "SNS 챌린지 참여자 50만 명 달성" },
       { label: "미디어 노출", target: "총 노출 임프레션 3억 회 이상" },
-      { label: "신규 고객", target: `${company.category === '금융' ? '앱 신규 가입' : '신규 구매 전환'} 10% 증대` },
+      { label: "신규 고객", target: `${company.industry.includes('금융') || company.industry.includes('핀테크') ? '앱 신규 가입' : '신규 구매 전환'} 10% 증대` },
       { label: "브랜드 호감도", target: "타겟 연령층(20~40대) 호감도 20% 향상" }
     ]
   }),
@@ -72,16 +71,16 @@ const PROPOSAL_SECTIONS = {
         budget_ratio: "40%"
       },
       {
-        name: "프로그램 B: SNS 스포츠 챌린지",
+        name: `프로그램 B: #${company.name.replace(/[\s()]/g, '')} SNS 챌린지`,
         period: "분기별 시즌",
-        description: `#${company.name.replace(/\s/g, '')}챌린지 해시태그 캠페인. 스포츠 선수·인플루언서 연계 UGC 콘텐츠 생산 유도. 참여자 경품 이벤트 연동`,
+        description: `브랜드 해시태그 캠페인. 스포츠 선수·인플루언서 연계 UGC 콘텐츠 생산 유도. 참여자 경품 이벤트 연동`,
         kpi: "참여 게시물 10만 건, 리치 1억",
         budget_ratio: "25%"
       },
       {
         name: "프로그램 C: 아마추어 스포츠 지원",
         period: "연간",
-        description: `${company.sports[1]} 아마추어 대회 개최 지원 및 저변 확대. 청소년·일반인 참가 대회 운영으로 커뮤니티 브랜딩 강화`,
+        description: `${company.sports.length > 1 ? company.sports[1] : company.sports[0]} 아마추어 대회 개최 지원 및 저변 확대. 청소년·일반인 참가 대회 운영으로 커뮤니티 브랜딩 강화`,
         kpi: "대회 참가자 5,000명, 지역 미디어 노출 200건",
         budget_ratio: "20%"
       },
@@ -128,7 +127,7 @@ const PROPOSAL_SECTIONS = {
       {
         category: "미디어 가치",
         description: "스폰서십 노출, SNS 바이럴, 보도 등 통합 미디어 가치",
-        value: `투자 대비 미디어 노출 가치 3~5배`
+        value: "투자 대비 미디어 노출 가치 3~5배"
       },
       {
         category: "소비자 연결",
@@ -155,7 +154,6 @@ const PROPOSAL_SECTIONS = {
   })
 };
 
-// 기획서 전체 생성
 function generateProposal(company) {
   const today = new Date();
   const dateStr = today.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -184,13 +182,11 @@ function generateProposal(company) {
   };
 }
 
-// 기획서 HTML 렌더링
 function renderProposal(proposal) {
   const { meta, sections } = proposal;
 
   let html = `
     <div class="proposal-doc">
-      <!-- Cover Page -->
       <div class="proposal-cover">
         <div class="cover-badge">CONFIDENTIAL</div>
         <div class="cover-logo">⚡ Sports Marketing</div>
@@ -212,8 +208,6 @@ function renderProposal(proposal) {
           </div>
         </div>
       </div>
-
-      <!-- Sections -->
       <div class="proposal-body">
   `;
 
@@ -221,11 +215,7 @@ function renderProposal(proposal) {
     html += renderSection(section, idx);
   });
 
-  html += `
-      </div>
-    </div>
-  `;
-
+  html += `</div></div>`;
   return html;
 }
 
@@ -233,12 +223,10 @@ function renderSection(section, idx) {
   let html = `<div class="proposal-section" id="section-${idx}">`;
   html += `<h2 class="section-title">${section.title}</h2>`;
 
-  // Executive Summary & simple content
   if (section.content) {
     html += `<div class="section-content">${markdownToHtml(section.content)}</div>`;
   }
 
-  // Subsections
   if (section.subsections) {
     section.subsections.forEach(sub => {
       html += `<div class="subsection">
@@ -248,7 +236,6 @@ function renderSection(section, idx) {
     });
   }
 
-  // Objectives (items)
   if (section.items) {
     html += `<div class="objective-grid">`;
     section.items.forEach(item => {
@@ -260,7 +247,6 @@ function renderSection(section, idx) {
     html += `</div>`;
   }
 
-  // Programs
   if (section.programs) {
     section.programs.forEach(prog => {
       html += `<div class="program-card">
@@ -275,7 +261,6 @@ function renderSection(section, idx) {
     });
   }
 
-  // Timeline phases
   if (section.phases) {
     html += `<div class="timeline">`;
     section.phases.forEach(phase => {
@@ -290,7 +275,6 @@ function renderSection(section, idx) {
     html += `</div>`;
   }
 
-  // Budget breakdown
   if (section.breakdown) {
     html += `<div class="budget-header">총 예산: <strong>${section.total}</strong></div>`;
     html += `<div class="budget-table">`;
@@ -307,7 +291,6 @@ function renderSection(section, idx) {
     html += `</div>`;
   }
 
-  // ROI effects
   if (section.effects) {
     html += `<div class="roi-grid">`;
     section.effects.forEach(effect => {
@@ -320,7 +303,6 @@ function renderSection(section, idx) {
     html += `</div>`;
   }
 
-  // Agency credentials
   if (section.credentials) {
     html += `<ul class="credentials-list">`;
     section.credentials.forEach(c => {
@@ -333,19 +315,16 @@ function renderSection(section, idx) {
   return html;
 }
 
-// 간단한 마크다운 → HTML 변환
 function markdownToHtml(text) {
   return text
     .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
     .replace(/\n/g, '<br>');
 }
 
-// 기획서 PDF 인쇄
 function printProposal() {
   window.print();
 }
 
-// 기획서 텍스트 내보내기
 function exportProposalText(company) {
   const proposal = generateProposal(company);
   let text = `${proposal.meta.title}\n`;
