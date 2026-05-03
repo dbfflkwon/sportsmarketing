@@ -119,6 +119,7 @@
             <button class="btn-white" onclick="showPage('proposal')">📄 기획서 보기</button>
             <button class="btn-outline-white" onclick="printProposal()">🖨️ 인쇄 / PDF</button>
             <button class="btn-outline-white" onclick="downloadProposalText()">💾 텍스트 저장</button>
+            <button class="btn-outline-white" id="dashboard-submit-btn" onclick="submitProposalFromDashboard()">✅ 제출 완료</button>
           </div>
         </div>
 
@@ -152,10 +153,11 @@
         <div class="proposal-toolbar-info">
           <strong id="proposal-company-label">기획서</strong> 를 보고 있습니다
         </div>
-        <div style="display:flex;gap:8px;">
+        <div style="display:flex;gap:8px;align-items:center;">
           <button class="btn btn-ghost" onclick="showPage('dashboard')">← 대시보드</button>
           <button class="btn btn-outline" onclick="printProposal()">🖨️ 인쇄 / PDF 저장</button>
           <button class="btn btn-primary" onclick="downloadProposalText()">💾 텍스트 내보내기</button>
+          <button class="submit-btn" id="submit-btn" onclick="submitProposal()">✅ 제출 완료</button>
         </div>
       </div>
       <div class="proposal-wrapper">
@@ -267,6 +269,52 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  // ── Submission Tracking (localStorage) ──
+  function getSubmissionKey(date) {
+    const d = new Date(date);
+    return 'submitted_' + d.toISOString().slice(0, 10);
+  }
+
+  function isSubmitted(date) {
+    return localStorage.getItem(getSubmissionKey(date)) === 'true';
+  }
+
+  function markSubmitted(date) {
+    localStorage.setItem(getSubmissionKey(date), 'true');
+  }
+
+  function submitProposal() {
+    const today = new Date();
+    markSubmitted(today);
+    updateSubmitButtons();
+    alert(`✅ ${currentCompany.name} 기획서가 제출 완료로 표시되었습니다.`);
+  }
+
+  function submitProposalFromDashboard() {
+    const today = new Date();
+    const comp = getTodayCompany();
+    markSubmitted(today);
+    updateSubmitButtons();
+    alert(`✅ ${comp.name} 기획서가 제출 완료로 표시되었습니다.`);
+  }
+
+  function updateSubmitButtons() {
+    const today = new Date();
+    const submitted = isSubmitted(today);
+    const label = submitted ? '✅ 제출 완료됨' : '✅ 제출 완료';
+
+    const btn = document.getElementById('submit-btn');
+    if (btn) {
+      btn.textContent = label;
+      btn.classList.toggle('submitted', submitted);
+      btn.disabled = submitted;
+    }
+    const dashBtn = document.getElementById('dashboard-submit-btn');
+    if (dashBtn) {
+      dashBtn.textContent = label;
+    }
+  }
+
   // ── Initialize ──
   function init() {
     const today = new Date();
@@ -281,9 +329,8 @@
     document.getElementById('sb-company-industry').textContent = currentCompany.industry;
 
     // Stats
-    const dayOfYear = getDayOfYear(today);
     const dayOfMonth = today.getDate();
-    document.getElementById('stat-today-order').textContent = (currentCompany.id);
+    document.getElementById('stat-today-order').textContent = currentCompany.id;
     document.getElementById('stat-today-company').textContent = currentCompany.name;
     document.getElementById('stat-month').textContent = dayOfMonth;
 
@@ -295,6 +342,9 @@
     document.getElementById('today-info-budget').textContent = currentCompany.budget_range;
     document.getElementById('today-info-sports').textContent = currentCompany.sports.slice(0, 2).join(', ');
     document.getElementById('today-info-contact').textContent = currentCompany.contact;
+
+    // Submit button state
+    updateSubmitButtons();
 
     // Weekly schedule
     renderWeeklySchedule();
@@ -339,6 +389,22 @@
     document.getElementById('proposal-company-label').textContent =
       `${currentCompany.name} 스포츠 마케팅 기획서`;
     document.getElementById('proposal-content').innerHTML = renderProposal(proposal);
+
+    // Update submit button for the viewed company
+    const today = new Date();
+    const todayCompany = getTodayCompany();
+    const btn = document.getElementById('submit-btn');
+    if (btn) {
+      if (currentCompany.id === todayCompany.id) {
+        btn.style.display = '';
+        const submitted = isSubmitted(today);
+        btn.textContent = submitted ? '✅ 제출 완료됨' : '✅ 제출 완료';
+        btn.classList.toggle('submitted', submitted);
+        btn.disabled = submitted;
+      } else {
+        btn.style.display = 'none';
+      }
+    }
   }
 
   // ── Companies Page ──
@@ -403,15 +469,28 @@
   // ── History ──
   function renderHistory() {
     const today = new Date();
+    today.setHours(0, 0, 0, 0);
     let html = '';
 
-    // Generate past 30 days history
     for (let i = 29; i >= 0; i--) {
       const date = new Date(today);
       date.setDate(today.getDate() - i);
       const company = getCompanyByDate(date);
       const dateStr = date.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
       const isToday = i === 0;
+      const submitted = isSubmitted(date);
+
+      let statusTag, statusClass;
+      if (isToday) {
+        statusTag = submitted ? '오늘 · 제출완료' : '오늘';
+        statusClass = 'tag-orange';
+      } else if (submitted) {
+        statusTag = '제출 완료';
+        statusClass = 'tag-green';
+      } else {
+        statusTag = '미제출';
+        statusClass = 'tag-gray';
+      }
 
       html += `<div class="history-item">
         <div class="history-date">${dateStr}</div>
@@ -420,7 +499,7 @@
           <div class="history-industry">${company.industry} · ${company.budget_range}</div>
         </div>
         <div class="history-action">
-          <span class="tag ${isToday ? 'tag-orange' : 'tag-green'}">${isToday ? '오늘' : '제출 완료'}</span>
+          <span class="tag ${statusClass}">${statusTag}</span>
           <button class="btn btn-ghost" style="padding:4px 12px;font-size:11px;"
             onclick="viewCompanyProposal(${company.id})">보기</button>
         </div>
@@ -432,11 +511,9 @@
 
   // ── Print / Export ──
   function printProposal() {
-    // Ensure proposal is rendered before printing
     if (currentPage !== 'proposal') {
       renderProposalPage();
     }
-    // Switch to proposal page view for printing
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.getElementById('page-proposal').classList.add('active');
     setTimeout(() => window.print(), 100);

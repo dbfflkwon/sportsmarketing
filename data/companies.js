@@ -1,6 +1,6 @@
 /**
  * 스포츠 마케팅 기획서 대상 기업 데이터베이스
- * 매일 1개 기업씩 순환하며 기획서 제출
+ * 매일 1개 기업씩 순환하며 기획서 제출 (24일 주기)
  */
 const COMPANIES = [
   {
@@ -146,6 +146,150 @@ const COMPANIES = [
     key_message: "안전하고 건강한 삶을 지키는 파트너",
     pain_points: ["보험 부정적 이미지 탈피", "건강보험 시장 확대"],
     proposal_angle: "건강 마라톤 대회 후원 + 완주 연계 보험 혜택 캠페인"
+  },
+  {
+    id: 13,
+    name: "LG전자",
+    industry: "전자/가전",
+    category: "대기업",
+    contact: "HE마케팅팀",
+    sports: ["야구", "골프", "배드민턴"],
+    budget_range: "3억~15억",
+    key_message: "Life's Good - 스포츠와 함께하는 더 나은 삶의 기술",
+    pain_points: ["삼성 대비 브랜드 인지도 격차", "가전 신규 카테고리 인지도 제고"],
+    proposal_angle: "가전 체험과 스포츠 이벤트 결합 'Life's Good Sports Experience' 캠페인"
+  },
+  {
+    id: 14,
+    name: "신세계백화점",
+    industry: "유통/리테일",
+    category: "대기업",
+    contact: "마케팅전략팀",
+    sports: ["골프", "테니스", "피트니스"],
+    budget_range: "2억~12억",
+    key_message: "프리미엄 라이프스타일, 스포츠로 완성하다",
+    pain_points: ["온라인 전환에 따른 오프라인 매장 방문 감소", "MZ세대 프리미엄 소비 유도"],
+    proposal_angle: "백화점 공간 활용 프리미엄 스포츠 팝업 + VIP 스포츠 체험 프로그램"
+  },
+  {
+    id: 15,
+    name: "아모레퍼시픽",
+    industry: "뷰티/화장품",
+    category: "대기업",
+    contact: "브랜드마케팅팀",
+    sports: ["요가", "러닝", "수영"],
+    budget_range: "2억~10억",
+    key_message: "아름다움과 건강, 스포츠 뷰티의 새로운 기준",
+    pain_points: ["K-뷰티 글로벌 경쟁 심화", "액티브 뷰티 트렌드 대응"],
+    proposal_angle: "여성 스포츠·웰니스 이벤트 공식 뷰티 파트너십 + 선수 앰배서더 협업"
+  },
+  {
+    id: 16,
+    name: "하이트진로",
+    industry: "주류/음료",
+    category: "대기업",
+    contact: "마케팅본부",
+    sports: ["야구", "축구", "e스포츠"],
+    budget_range: "3억~15억",
+    key_message: "승리의 순간, 하이트진로와 함께",
+    pain_points: ["주류 광고 규제 강화로 마케팅 제한", "저도주·비알코올 트렌드 대응"],
+    proposal_angle: "스포츠 경기장 공식 음료 파트너 + 비알코올 라인업 스포츠 에너지 캠페인"
+  },
+  {
+    id: 17,
+    name: "크래프톤",
+    industry: "게임/IT",
+    category: "대기업",
+    contact: "마케팅팀",
+    sports: ["e스포츠", "배드민턴", "사이클"],
+    budget_range: "3억~20억",
+    key_message: "게임과 현실을 잇는 스포츠 마케팅의 진화",
+    pain_points: ["PUBG 이외 IP 다변화 필요", "e스포츠 생태계 확장"],
+    proposal_angle: "PUBG 글로벌 e스포츠 리그와 현실 스포츠 크로스오버 캠페인"
+  },
+  {
+    id: 18,
+    name: "쿠팡",
+    industry: "이커머스",
+    category: "대기업",
+    contact: "마케팅팀",
+    sports: ["야구", "배구", "마라톤"],
+    budget_range: "5억~30억",
+    key_message: "로켓배송처럼 빠른 스포츠 팬 경험",
+    pain_points: ["쿠팡플레이 스포츠 콘텐츠 경쟁력 강화", "커머스·스포츠 연계 시너지 창출"],
+    proposal_angle: "쿠팡플레이 스포츠 중계 연계 로켓배송 스포츠 굿즈 라이브커머스"
+  },
+  {
+    id: 19,
+    name: "토스(비바리퍼블리카)",
+    industry: "핀테크",
+    category: "대기업",
+    contact: "브랜드마케팅팀",
+    sports: ["러닝", "자전거", "e스포츠"],
+    budget_range: "2억~10억",
+    key_message: "쉽고 빠른 금융처럼, 스포츠의 즐거움을 모두에게",
+    pain_points: ["금융 앱 이탈률 감소", "20대 핵심 사용자 브랜드 락인"],
+    proposal_angle: "러닝·챌린지 기반 금융 리워드 연동 '토스 스포츠 머니' 캠페인"
+  },
+  {
+    id: 20,
+    name: "제주항공",
+    industry: "항공/여행",
+    category: "대기업",
+    contact: "마케팅팀",
+    sports: ["서핑", "마라톤", "골프"],
+    budget_range: "1억~8억",
+    key_message: "스포츠 여행의 새로운 날개, 제주항공",
+    pain_points: ["저가항공 경쟁 심화", "국제선 노선 다변화 이미지 구축"],
+    proposal_angle: "스포츠 투어리즘 연계 해외 마라톤·서핑 패키지 + 마일리지 스포츠 리워드"
+  },
+  {
+    id: 21,
+    name: "포스코",
+    industry: "철강/소재",
+    category: "대기업",
+    contact: "홍보마케팅실",
+    sports: ["야구", "축구", "배구"],
+    budget_range: "2억~10억",
+    key_message: "강철 같은 의지, 포스코가 응원합니다",
+    pain_points: ["B2B 기업 소비자 브랜드 인지도 저하", "ESG 경영 이미지 가시화 필요"],
+    proposal_angle: "포항·광양 지역 스포츠팀 후원 + 청소년 스포츠 인프라 ESG 캠페인"
+  },
+  {
+    id: 22,
+    name: "네이버",
+    industry: "IT/플랫폼",
+    category: "대기업",
+    contact: "브랜드마케팅팀",
+    sports: ["e스포츠", "골프", "러닝"],
+    budget_range: "3억~20억",
+    key_message: "검색에서 스포츠까지, 네이버가 연결합니다",
+    pain_points: ["네이버 스포츠 콘텐츠 플랫폼 차별화", "유튜브 대비 동영상 콘텐츠 경쟁력"],
+    proposal_angle: "네이버 스포츠 라이브·클립 콘텐츠 기반 팬덤 커머스 마케팅"
+  },
+  {
+    id: 23,
+    name: "한화생명",
+    industry: "보험/금융",
+    category: "대기업",
+    contact: "브랜드홍보팀",
+    sports: ["야구", "e스포츠", "마라톤"],
+    budget_range: "3억~15억",
+    key_message: "당신의 미래를 지키는 파트너, 한화생명",
+    pain_points: ["한화 이글스 구단주 스포츠 마케팅 시너지 극대화", "MZ세대 보험 관심도 제고"],
+    proposal_angle: "한화 이글스 연계 통합 스포츠 마케팅 + e스포츠 후원으로 젊은층 공략"
+  },
+  {
+    id: 24,
+    name: "빙그레",
+    industry: "식품/음료",
+    category: "중견기업",
+    contact: "마케팅팀",
+    sports: ["마라톤", "수영", "배드민턴"],
+    budget_range: "5000만~5억",
+    key_message: "활기찬 스포츠 라이프, 빙그레가 함께합니다",
+    pain_points: ["여름 시즌 외 매출 다변화", "건강 기능식품 이미지 구축"],
+    proposal_angle: "마라톤·수영 대회 공식 후원 + 스포츠 웰니스 라이프스타일 브랜드 리브랜딩"
   }
 ];
 
@@ -154,7 +298,7 @@ function getTodayCompany() {
   const today = new Date();
   const startDate = new Date('2026-01-01');
   const dayDiff = Math.floor((today - startDate) / (1000 * 60 * 60 * 24));
-  const index = dayDiff % COMPANIES.length;
+  const index = ((dayDiff % COMPANIES.length) + COMPANIES.length) % COMPANIES.length;
   return COMPANIES[index];
 }
 
